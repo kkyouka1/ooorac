@@ -1,0 +1,3813 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0b0f19" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="ООО «РАЦ»" />
+  <title>ООО «РАЦ» — Справочник убытков</title>
+
+  <!-- Inline SVG Favicon -->
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230b0f19'/%3E%3Crect x='2' y='2' width='60' height='60' rx='14' fill='none' stroke='%233b82f6' stroke-width='2.5' stroke-opacity='0.6'/%3E%3Cpath d='M13 38h4m30 0h4c1.6 0 3-1.2 3-2.8v-4.2c0-1.9-1.2-3.5-3-4l-6.5-1.8-5.2-6.4C37.8 17 35.8 16 33.6 16H22.5c-2 0-3.8 1.1-4.8 2.8L13.5 26c-2.1.8-3.5 2.8-3.5 5.1v4.1c0 1.6 1.3 2.8 3 2.8z' fill='none' stroke='%233b82f6' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ccircle cx='21' cy='39' r='4.5' fill='%230b0f19' stroke='%2310b981' stroke-width='3'/%3E%3Ccircle cx='44' cy='39' r='4.5' fill='%230b0f19' stroke='%2310b981' stroke-width='3'/%3E%3C/svg%3E" />
+
+  <!-- Optional Google Font Inter with graceful system-ui fallback -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <style>
+    /* =========================================================================
+       DESIGN TOKENS & RESET
+       ========================================================================= */
+    :root {
+      --bg-main: #0b0f19;
+      --bg-card: #111827;
+      --bg-card-alt: #151e2e;
+      --bg-hover: #1a2438;
+      --border: #1e293b;
+      --border-strong: #2d3b52;
+      --text-primary: #f8fafc;
+      --text-secondary: #94a3b8;
+      --text-muted: #64748b;
+      --accent-blue: #3b82f6;
+      --accent-blue-hover: #2563eb;
+      --accent-blue-soft: rgba(59, 130, 246, 0.14);
+      --accent-emerald: #10b981;
+      --accent-emerald-hover: #059669;
+      --accent-emerald-soft: rgba(16, 185, 129, 0.14);
+      --accent-amber: #f59e0b;
+      --accent-amber-soft: rgba(245, 158, 11, 0.14);
+      --accent-rose: #f43f5e;
+      --accent-rose-soft: rgba(244, 63, 94, 0.14);
+      --sidebar-w: 230px;
+      --radius-sm: 8px;
+      --radius-md: 11px;
+      --radius-lg: 14px;
+      --transition: 160ms cubic-bezier(0.2, 0.8, 0.2, 1);
+      --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.25);
+      --shadow-lg: 0 12px 32px rgba(0, 0, 0, 0.5);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      height: 100%;
+      background-color: var(--bg-main);
+      color: var(--text-primary);
+      font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      font-size: 14px;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+
+    .tabular {
+      font-variant-numeric: tabular-nums;
+    }
+
+    button, input, select, textarea {
+      font-family: inherit;
+      color: inherit;
+    }
+
+    button {
+      cursor: pointer;
+      border: none;
+      background: none;
+    }
+
+    input[type="number"]::-webkit-inner-spin-button,
+    input[type="number"]::-webkit-outer-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+    input[type="number"] {
+      -moz-appearance: textfield;
+    }
+
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: var(--bg-main);
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #243247;
+      border-radius: 999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #334663;
+    }
+
+    mark.hl {
+      background: rgba(59, 130, 246, 0.35);
+      color: #ffffff;
+      padding: 0 3px;
+      border-radius: 4px;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* =========================================================================
+       LAYOUT SHELL: SIDEBAR + HEADER + MAIN
+       ========================================================================= */
+    .app-shell {
+      display: flex;
+      min-height: 100vh;
+    }
+
+    /* Desktop Left Sidebar */
+    .sidebar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      bottom: 0;
+      width: var(--sidebar-w);
+      background: var(--bg-card);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      z-index: 40;
+    }
+
+    .brand {
+      height: 60px;
+      padding: 0 16px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      flex-shrink: 0;
+    }
+
+    .brand-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 11px;
+      background: linear-gradient(135deg, rgba(59, 130, 246, 0.2), rgba(16, 185, 129, 0.14));
+      border: 1px solid rgba(59, 130, 246, 0.35);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      color: var(--accent-blue);
+    }
+
+    .brand-text {
+      min-width: 0;
+    }
+
+    .brand-title {
+      font-size: 14px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      color: #ffffff;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .brand-sub {
+      font-size: 11px;
+      color: var(--text-secondary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .sidebar-nav {
+      flex: 1;
+      padding: 12px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      overflow-y: auto;
+    }
+
+    .nav-btn {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      padding: 10px 12px;
+      border-radius: var(--radius-md);
+      font-size: 13.5px;
+      font-weight: 500;
+      color: var(--text-secondary);
+      transition: all var(--transition);
+      text-align: left;
+      position: relative;
+    }
+
+    .nav-btn:hover {
+      background: var(--bg-hover);
+      color: var(--text-primary);
+    }
+
+    .nav-btn.active {
+      background: var(--accent-blue-soft);
+      color: #ffffff;
+      font-weight: 600;
+    }
+
+    .nav-btn.active svg {
+      color: var(--accent-blue);
+    }
+
+    .nav-badge {
+      margin-left: auto;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 1px 7px;
+      border-radius: 999px;
+      background: var(--accent-emerald-soft);
+      color: var(--accent-emerald);
+    }
+
+    .sidebar-footer {
+      padding: 12px 10px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      flex-shrink: 0;
+    }
+
+    /* Main Content Wrapper */
+    .main-wrap {
+      flex: 1;
+      margin-left: var(--sidebar-w);
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+      min-height: 100vh;
+    }
+
+    /* Top Header Bar */
+    .top-header {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      height: 54px;
+      padding: 0 22px;
+      background: rgba(11, 15, 25, 0.88);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .header-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .mobile-brand-mini {
+      display: none;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .header-title {
+      font-size: 16px;
+      font-weight: 700;
+      letter-spacing: -0.015em;
+      color: #ffffff;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .header-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .admin-pill-top {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 600;
+      background: var(--accent-emerald-soft);
+      border: 1px solid rgba(16, 185, 129, 0.35);
+      color: var(--accent-emerald);
+    }
+
+    .admin-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--accent-emerald);
+      box-shadow: 0 0 8px var(--accent-emerald);
+    }
+
+    .mobile-admin-trigger {
+      display: none;
+    }
+
+    /* Main Content Area */
+    .main-content {
+      flex: 1;
+      padding: 16px 22px 24px;
+      max-width: 1320px;
+      width: 100%;
+      margin: 0 auto;
+    }
+
+    .main-content.lkm-compact-mode {
+      padding: 10px 18px 12px;
+      max-width: 1440px;
+    }
+
+    .tab-section {
+      animation: fadeSlide 0.16s ease-out;
+    }
+
+    @keyframes fadeSlide {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* =========================================================================
+       COMMON UI COMPONENTS
+       ========================================================================= */
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 18px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      padding: 9px 14px;
+      border-radius: var(--radius-md);
+      font-size: 13px;
+      font-weight: 600;
+      transition: all var(--transition);
+      white-space: nowrap;
+      line-height: 1.2;
+    }
+
+    .btn-sm {
+      padding: 6px 11px;
+      font-size: 12px;
+      border-radius: var(--radius-sm);
+    }
+
+    .btn-primary {
+      background: var(--accent-blue);
+      color: #ffffff;
+    }
+    .btn-primary:hover {
+      background: var(--accent-blue-hover);
+    }
+
+    .btn-emerald {
+      background: var(--accent-emerald);
+      color: #052e16;
+      font-weight: 700;
+    }
+    .btn-emerald:hover {
+      background: #34d399;
+    }
+
+    .btn-secondary {
+      background: var(--bg-card-alt);
+      border: 1px solid var(--border-strong);
+      color: var(--text-primary);
+    }
+    .btn-secondary:hover {
+      background: var(--bg-hover);
+      border-color: #3e506d;
+    }
+
+    .btn-ghost {
+      background: transparent;
+      color: var(--text-secondary);
+      border: 1px solid transparent;
+    }
+    .btn-ghost:hover {
+      background: var(--bg-hover);
+      color: var(--text-primary);
+    }
+
+    .btn-danger {
+      background: var(--accent-rose-soft);
+      border: 1px solid rgba(244, 63, 94, 0.35);
+      color: #fb7185;
+    }
+    .btn-danger:hover {
+      background: rgba(244, 63, 94, 0.24);
+      color: #fda4af;
+    }
+
+    .btn-admin-unlock {
+      width: 100%;
+      background: var(--bg-main);
+      border: 1px solid var(--border-strong);
+      color: var(--text-secondary);
+      padding: 9px 12px;
+      border-radius: var(--radius-md);
+      font-size: 12.5px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      transition: all var(--transition);
+    }
+    .btn-admin-unlock:hover {
+      border-color: var(--accent-blue);
+      color: var(--text-primary);
+      background: var(--bg-hover);
+    }
+
+    .admin-active-box {
+      background: rgba(16, 185, 129, 0.07);
+      border: 1px solid rgba(16, 185, 129, 0.28);
+      border-radius: var(--radius-md);
+      padding: 9px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .admin-active-label {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--accent-emerald);
+    }
+
+    .admin-active-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+    }
+
+    /* Segmented Controls */
+    .segmented {
+      display: inline-flex;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 4px;
+      gap: 4px;
+    }
+
+    .segmented-full {
+      display: grid;
+      width: 100%;
+    }
+    .segmented-3 { grid-template-columns: repeat(3, 1fr); }
+    .segmented-2 { grid-template-columns: repeat(2, 1fr); }
+
+    .seg-btn {
+      padding: 8px 14px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--text-secondary);
+      transition: all var(--transition);
+      text-align: center;
+    }
+    .seg-btn:hover {
+      color: var(--text-primary);
+      background: rgba(255, 255, 255, 0.03);
+    }
+    .seg-btn.active {
+      background: var(--accent-blue);
+      color: #ffffff;
+      font-weight: 600;
+      box-shadow: 0 2px 10px rgba(59, 130, 246, 0.28);
+    }
+
+    /* Form Controls */
+    .input, .select, .textarea {
+      width: 100%;
+      background: var(--bg-main);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-md);
+      padding: 9px 12px;
+      font-size: 13.5px;
+      color: var(--text-primary);
+      outline: none;
+      transition: border-color var(--transition), box-shadow var(--transition);
+    }
+    .input:focus, .select:focus, .textarea:focus {
+      border-color: var(--accent-blue);
+      box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.16);
+    }
+    .textarea {
+      resize: vertical;
+      min-height: 76px;
+      line-height: 1.5;
+    }
+    .select {
+      cursor: pointer;
+    }
+    .field-label {
+      display: block;
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      margin-bottom: 5px;
+      letter-spacing: 0.01em;
+    }
+
+    /* Search Input */
+    .search-box {
+      position: relative;
+      flex: 1;
+    }
+    .search-box svg {
+      position: absolute;
+      left: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--text-muted);
+      pointer-events: none;
+    }
+    .search-box .input {
+      padding-left: 38px;
+      padding-right: 36px;
+      background: var(--bg-card);
+    }
+    .search-clear {
+      position: absolute;
+      right: 8px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 24px;
+      height: 24px;
+      border-radius: 6px;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .search-clear:hover {
+      background: var(--bg-hover);
+      color: #ffffff;
+    }
+
+    /* Filter Pills */
+    .pills-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+    }
+    .pill {
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 500;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      color: var(--text-secondary);
+      transition: all var(--transition);
+    }
+    .pill:hover {
+      border-color: var(--border-strong);
+      color: var(--text-primary);
+    }
+    .pill.active {
+      background: var(--accent-blue-soft);
+      border-color: rgba(59, 130, 246, 0.45);
+      color: #93c5fd;
+      font-weight: 600;
+    }
+
+    /* =========================================================================
+       SECTION 1: ТАРИФЫ
+       ========================================================================= */
+    .stoa-banner {
+      background: linear-gradient(135deg, rgba(59, 130, 246, 0.14), rgba(16, 185, 129, 0.08));
+      border: 1px solid rgba(59, 130, 246, 0.35);
+      border-radius: var(--radius-lg);
+      padding: 14px 16px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+    .stoa-banner-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: rgba(59, 130, 246, 0.2);
+      color: #60a5fa;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .stoa-banner-text {
+      flex: 1;
+      font-size: 14px;
+      font-weight: 600;
+      color: #e2e8f0;
+    }
+
+    .tariff-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+      margin-top: 16px;
+    }
+    .tariff-metric {
+      background: var(--bg-main);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 15px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .tariff-metric-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 11.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+    }
+    .tariff-metric-badge {
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 600;
+    }
+    .badge-blue { background: var(--accent-blue-soft); color: #60a5fa; }
+    .badge-emerald { background: var(--accent-emerald-soft); color: #34d399; }
+    .badge-amber { background: var(--accent-amber-soft); color: #fbbf24; }
+
+    .tariff-metric-val {
+      font-size: 14.5px;
+      font-weight: 600;
+      color: #f8fafc;
+      line-height: 1.5;
+    }
+
+    .tariff-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-top: 18px;
+      padding-top: 16px;
+      border-top: 1px solid var(--border);
+    }
+
+    /* =========================================================================
+       SECTION 2: ЛКМ (ULTRA-COMPACT 1-SCREEN 3-COLUMN CALCULATOR)
+       ========================================================================= */
+    .lkm-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .lkm-toolbar {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 6px 10px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .lkm-body-seg {
+      display: inline-flex;
+      background: var(--bg-main);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 3px;
+      gap: 3px;
+      flex-wrap: wrap;
+    }
+
+    .lkm-body-btn {
+      padding: 5px 11px;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--text-secondary);
+      transition: all var(--transition);
+    }
+    .lkm-body-btn:hover { color: #ffffff; }
+    .lkm-body-btn.active {
+      background: var(--accent-blue);
+      color: #ffffff;
+      font-weight: 600;
+    }
+
+    .lkm-controls-right {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .lkm-quick-group {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .lkm-quick-btn {
+      padding: 5px 10px;
+      border-radius: 7px;
+      background: var(--bg-main);
+      border: 1px solid var(--border-strong);
+      color: #60a5fa;
+      font-size: 12px;
+      font-weight: 700;
+      transition: all var(--transition);
+    }
+    .lkm-quick-btn:hover {
+      background: var(--accent-blue-soft);
+      border-color: var(--accent-blue);
+      color: #93c5fd;
+    }
+    .lkm-quick-btn:active {
+      transform: scale(0.96);
+    }
+
+    .lkm-bonus-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 4px 7px 4px 9px;
+      border-radius: 999px;
+      background: var(--accent-emerald-soft);
+      border: 1px solid rgba(16, 185, 129, 0.4);
+      color: #34d399;
+      font-size: 11.5px;
+      font-weight: 700;
+    }
+
+    .lkm-bonus-clear {
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: #6ee7b7;
+      font-size: 13px;
+      line-height: 1;
+    }
+    .lkm-bonus-clear:hover {
+      background: rgba(16, 185, 129, 0.25);
+      color: #ffffff;
+    }
+
+    .lkm-rate-box {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding-left: 8px;
+      border-left: 1px solid var(--border);
+      font-size: 12px;
+      color: var(--text-secondary);
+    }
+    .lkm-rate-input {
+      width: 68px;
+      padding: 4px 7px;
+      border-radius: 7px;
+      background: var(--bg-main);
+      border: 1px solid var(--border-strong);
+      text-align: right;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: #ffffff;
+      outline: none;
+    }
+    .lkm-rate-input:focus {
+      border-color: var(--accent-blue);
+    }
+
+    /* Ultra-Compact 3-Column Grid: 9 rows × 3 cols = 27 parts */
+    .lkm-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 5px;
+    }
+
+    .lkm-item {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 5px 8px;
+      min-height: 41px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      transition: all var(--transition);
+      user-select: none;
+    }
+
+    .lkm-item:hover:not(.disabled) {
+      border-color: var(--border-strong);
+      background: var(--bg-card-alt);
+    }
+
+    .lkm-item.selected {
+      background: rgba(16, 185, 129, 0.08);
+      border-color: rgba(16, 185, 129, 0.45);
+    }
+
+    .lkm-item.disabled {
+      opacity: 0.36;
+      pointer-events: none;
+      background: rgba(17, 24, 39, 0.5);
+    }
+
+    .lkm-item-main {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+    }
+
+    .lkm-num {
+      font-size: 10.5px;
+      color: var(--text-muted);
+      width: 16px;
+      flex-shrink: 0;
+      text-align: right;
+    }
+
+    .lkm-name {
+      font-size: 12px;
+      font-weight: 500;
+      color: #e2e8f0;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .lkm-item.selected .lkm-name {
+      color: #ffffff;
+      font-weight: 600;
+    }
+
+    .lkm-right {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      flex-shrink: 0;
+    }
+
+    /* Full / Partial toggle for parts 7, 8, 9 */
+    .lkm-mode-toggle {
+      display: inline-flex;
+      background: var(--bg-main);
+      border: 1px solid var(--border-strong);
+      border-radius: 6px;
+      padding: 1px;
+      gap: 1px;
+    }
+    .lkm-mode-btn {
+      padding: 2px 5px;
+      border-radius: 4px;
+      font-size: 10px;
+      font-weight: 600;
+      color: var(--text-muted);
+      transition: all var(--transition);
+    }
+    .lkm-mode-btn.active {
+      background: var(--accent-blue);
+      color: #ffffff;
+    }
+
+    .lkm-coeff-tag {
+      min-width: 34px;
+      text-align: center;
+      padding: 2px 5px;
+      border-radius: 6px;
+      background: var(--bg-main);
+      border: 1px solid var(--border);
+      font-size: 11.5px;
+      font-weight: 700;
+      color: #93c5fd;
+    }
+    .lkm-item.selected .lkm-coeff-tag {
+      background: rgba(16, 185, 129, 0.16);
+      border-color: rgba(16, 185, 129, 0.35);
+      color: #34d399;
+    }
+
+    .lkm-coeff-admin-input {
+      width: 44px;
+      padding: 2px 4px;
+      border-radius: 5px;
+      background: var(--bg-main);
+      border: 1px solid var(--accent-amber);
+      color: #fde68a;
+      font-size: 11.5px;
+      font-weight: 700;
+      text-align: center;
+      outline: none;
+    }
+
+    .lkm-stepper {
+      display: inline-flex;
+      align-items: center;
+      background: var(--bg-main);
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      overflow: hidden;
+    }
+    .lkm-step-btn {
+      width: 22px;
+      height: 24px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text-secondary);
+      transition: all var(--transition);
+    }
+    .lkm-step-btn:hover {
+      background: var(--bg-hover);
+      color: #ffffff;
+    }
+    .lkm-step-qty {
+      min-width: 18px;
+      text-align: center;
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+    .lkm-item.selected .lkm-step-qty {
+      color: #34d399;
+    }
+
+    /* Sticky Compact Bottom Bar */
+    .lkm-footer {
+      position: sticky;
+      bottom: 8px;
+      z-index: 20;
+      background: rgba(17, 24, 39, 0.96);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-md);
+      padding: 8px 14px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      box-shadow: var(--shadow-lg);
+    }
+
+    .lkm-stats {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 18px;
+    }
+    .lkm-stat {
+      display: flex;
+      align-items: baseline;
+      gap: 6px;
+    }
+    .lkm-stat-lbl {
+      font-size: 12px;
+      color: var(--text-secondary);
+    }
+    .lkm-stat-val-count {
+      font-size: 14px;
+      font-weight: 700;
+      color: #e2e8f0;
+    }
+    .lkm-stat-val-coeff {
+      font-size: 16px;
+      font-weight: 700;
+      color: #60a5fa;
+    }
+    .lkm-stat-val-sum {
+      font-size: 19px;
+      font-weight: 700;
+      color: var(--accent-emerald);
+    }
+
+    .lkm-footer-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* =========================================================================
+       SECTION 3: РАСХОДНИКИ
+       ========================================================================= */
+    .consumables-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 16px;
+    }
+
+    .consumable-card-head {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 14px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+    }
+    .consumable-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .consumable-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .consumable-row {
+      background: var(--bg-main);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 11px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      transition: all var(--transition);
+    }
+    .consumable-row:hover {
+      border-color: var(--border-strong);
+    }
+    .consumable-name {
+      font-size: 13.5px;
+      font-weight: 500;
+      color: #e2e8f0;
+    }
+    .price-copy-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 6px 12px;
+      border-radius: 8px;
+      background: var(--accent-emerald-soft);
+      border: 1px solid rgba(16, 185, 129, 0.32);
+      color: #34d399;
+      font-size: 14px;
+      font-weight: 700;
+      transition: all var(--transition);
+      flex-shrink: 0;
+    }
+    .price-copy-btn:hover {
+      background: var(--accent-emerald);
+      color: #052e16;
+    }
+    .price-admin-input {
+      width: 96px;
+      padding: 6px 10px;
+      border-radius: 8px;
+      background: var(--bg-card);
+      border: 1px solid var(--accent-amber);
+      color: #fde68a;
+      font-size: 14px;
+      font-weight: 700;
+      text-align: right;
+      outline: none;
+    }
+
+    /* =========================================================================
+       SECTION 4: ИЗНОС (НОМЕНКЛАТУРА + КАЛЬКУЛЯТОР 755-П)
+       ========================================================================= */
+    .nomen-toolbar {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .nomen-search-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .match-counter {
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      padding: 8px 12px;
+      border-radius: var(--radius-md);
+      white-space: nowrap;
+    }
+
+    .nomen-list {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 7px;
+    }
+    .nomen-item {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 10px 12px;
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      text-align: left;
+      transition: all var(--transition);
+    }
+    .nomen-item:hover {
+      background: var(--bg-card-alt);
+      border-color: rgba(59, 130, 246, 0.45);
+    }
+    .nomen-num {
+      flex-shrink: 0;
+      min-width: 28px;
+      height: 22px;
+      border-radius: 6px;
+      background: var(--bg-main);
+      border: 1px solid var(--border);
+      color: #60a5fa;
+      font-size: 11px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      margin-top: 1px;
+    }
+    .nomen-text {
+      flex: 1;
+      font-size: 13px;
+      color: #e2e8f0;
+      line-height: 1.45;
+    }
+    .nomen-copy-hint {
+      color: var(--text-muted);
+      opacity: 0;
+      transition: opacity var(--transition);
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+    .nomen-item:hover .nomen-copy-hint {
+      opacity: 1;
+      color: var(--accent-blue);
+    }
+
+    /* Wear Calculator */
+    .wear-calc-grid {
+      display: grid;
+      grid-template-columns: 1.25fr 1fr;
+      gap: 16px;
+      align-items: start;
+    }
+
+    .calc-card-title {
+      font-size: 15px;
+      font-weight: 700;
+      color: #ffffff;
+      margin-bottom: 3px;
+    }
+    .calc-card-sub {
+      font-size: 12px;
+      color: var(--text-secondary);
+      margin-bottom: 14px;
+    }
+
+    .form-grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 11px;
+    }
+
+    .coeff-badges-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 8px;
+    }
+    .coeff-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 10px;
+      border-radius: 7px;
+      background: var(--bg-main);
+      border: 1px solid var(--border-strong);
+      font-size: 12px;
+      font-weight: 600;
+      color: #93c5fd;
+    }
+
+    .checkbox-row {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      padding: 10px 12px;
+      border-radius: var(--radius-md);
+      background: var(--bg-main);
+      border: 1px solid var(--border);
+      cursor: pointer;
+      user-select: none;
+      transition: border-color var(--transition);
+    }
+    .checkbox-row:hover {
+      border-color: var(--border-strong);
+    }
+    .checkbox-row input[type="checkbox"] {
+      width: 16px;
+      height: 16px;
+      accent-color: var(--accent-rose);
+      cursor: pointer;
+    }
+
+    .result-box {
+      margin-top: 16px;
+      background: linear-gradient(145deg, rgba(16, 185, 129, 0.1), rgba(59, 130, 246, 0.08));
+      border: 1px solid rgba(16, 185, 129, 0.35);
+      border-radius: var(--radius-md);
+      padding: 14px 16px;
+    }
+    .result-main-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .result-big-lbl {
+      font-size: 12px;
+      font-weight: 600;
+      color: #a7f3d0;
+    }
+    .result-big-val {
+      font-size: 28px;
+      font-weight: 700;
+      color: var(--accent-emerald);
+      line-height: 1.15;
+    }
+    .result-secondary {
+      margin-top: 8px;
+      padding-top: 8px;
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      font-size: 12.5px;
+      color: var(--text-secondary);
+    }
+    .formula-preview {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 11.5px;
+      color: #93c5fd;
+      background: rgba(11, 15, 25, 0.65);
+      padding: 6px 9px;
+      border-radius: 7px;
+      margin-top: 4px;
+      word-break: break-word;
+    }
+    .helper-note {
+      margin-top: 10px;
+      font-size: 11.5px;
+      color: var(--text-muted);
+      line-height: 1.45;
+    }
+
+    /* =========================================================================
+       SECTION 5: ПАМЯТКИ
+       ========================================================================= */
+    .memos-top-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .memos-section-label {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+      margin: 16px 0 10px;
+    }
+    .memos-section-label.pinned-label {
+      color: #60a5fa;
+      margin-top: 4px;
+    }
+
+    .memos-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .memo-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      transition: all var(--transition);
+    }
+    .memo-card.is-pinned {
+      background: linear-gradient(160deg, rgba(59, 130, 246, 0.08), var(--bg-card) 55%);
+      border-color: rgba(59, 130, 246, 0.35);
+    }
+
+    .memo-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .memo-title-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      min-width: 0;
+    }
+    .memo-title {
+      font-size: 15px;
+      font-weight: 700;
+      color: #ffffff;
+    }
+    .memo-tag {
+      display: inline-block;
+      width: fit-content;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 600;
+      background: var(--accent-blue-soft);
+      color: #93c5fd;
+    }
+    .memo-body {
+      font-size: 13.5px;
+      color: #cbd5e1;
+      line-height: 1.55;
+      white-space: pre-line;
+      flex: 1;
+    }
+    .pin-btn {
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--text-muted);
+      background: var(--bg-main);
+      border: 1px solid var(--border);
+      transition: all var(--transition);
+      flex-shrink: 0;
+    }
+    .pin-btn:hover {
+      color: #ffffff;
+      border-color: var(--border-strong);
+    }
+    .pin-btn.active {
+      background: var(--accent-blue-soft);
+      border-color: rgba(59, 130, 246, 0.5);
+      color: #60a5fa;
+    }
+
+    .memo-foot {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding-top: 10px;
+      border-top: 1px solid var(--border);
+    }
+    .memo-admin-btns {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    /* =========================================================================
+       SECTION 6: НОРМАТИВКА
+       ========================================================================= */
+    .docs-list {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      margin-top: 14px;
+    }
+
+    .doc-item {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      transition: border-color var(--transition);
+    }
+    .doc-item.open {
+      border-color: rgba(59, 130, 246, 0.42);
+    }
+
+    .doc-trigger {
+      width: 100%;
+      padding: 13px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      text-align: left;
+      transition: background var(--transition);
+    }
+    .doc-trigger:hover {
+      background: var(--bg-card-alt);
+    }
+    .doc-trigger-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+    .doc-clause-badge {
+      padding: 3px 8px;
+      border-radius: 7px;
+      background: var(--accent-blue-soft);
+      color: #60a5fa;
+      font-size: 11.5px;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+    .doc-title {
+      font-size: 14px;
+      font-weight: 600;
+      color: #f8fafc;
+    }
+    .doc-chevron {
+      color: var(--text-muted);
+      transition: transform var(--transition);
+      flex-shrink: 0;
+    }
+    .doc-item.open .doc-chevron {
+      transform: rotate(180deg);
+      color: var(--accent-blue);
+    }
+
+    .doc-content {
+      display: none;
+      padding: 0 16px 15px;
+      border-top: 1px solid var(--border);
+    }
+    .doc-item.open .doc-content {
+      display: block;
+    }
+    .doc-text {
+      padding-top: 12px;
+      font-size: 13.5px;
+      color: #cbd5e1;
+      line-height: 1.6;
+      white-space: pre-line;
+    }
+    .doc-content-foot {
+      margin-top: 12px;
+      display: flex;
+      justify-content: flex-end;
+    }
+
+    /* =========================================================================
+       MOBILE BOTTOM NAVIGATION
+       ========================================================================= */
+    .mobile-nav {
+      display: none;
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 62px;
+      background: rgba(17, 24, 39, 0.96);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-top: 1px solid var(--border);
+      grid-template-columns: repeat(6, 1fr);
+      z-index: 40;
+      padding: 0 4px;
+    }
+
+    .mob-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      font-size: 10px;
+      font-weight: 500;
+      color: var(--text-muted);
+      position: relative;
+      padding: 4px 2px;
+    }
+    .mob-btn.active {
+      color: var(--accent-blue);
+      font-weight: 600;
+    }
+    .mob-badge {
+      position: absolute;
+      top: 5px;
+      right: calc(50% - 17px);
+      min-width: 15px;
+      height: 15px;
+      padding: 0 3px;
+      border-radius: 999px;
+      background: var(--accent-emerald);
+      color: #052e16;
+      font-size: 9px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* =========================================================================
+       MODALS & TOASTS
+       ========================================================================= */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      background: rgba(5, 8, 15, 0.78);
+      backdrop-filter: blur(5px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .modal-card {
+      width: 100%;
+      max-width: 420px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-lg);
+      padding: 20px;
+      box-shadow: var(--shadow-lg);
+      animation: fadeSlide 0.16s ease-out;
+    }
+    .modal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+    }
+    .modal-title {
+      font-size: 16px;
+      font-weight: 700;
+      color: #ffffff;
+    }
+    .modal-close {
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .modal-close:hover {
+      background: var(--bg-hover);
+      color: #ffffff;
+    }
+    .modal-foot {
+      margin-top: 16px;
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+    }
+
+    .toast-container {
+      position: fixed;
+      top: 66px;
+      right: 20px;
+      z-index: 80;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      pointer-events: none;
+    }
+    .toast {
+      background: #162033;
+      border: 1px solid rgba(16, 185, 129, 0.45);
+      color: #f8fafc;
+      padding: 10px 14px;
+      border-radius: var(--radius-md);
+      font-size: 13px;
+      font-weight: 500;
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      box-shadow: var(--shadow-lg);
+      animation: toastIn 0.2s ease-out;
+      pointer-events: auto;
+    }
+    .toast.toast-info {
+      border-color: rgba(59, 130, 246, 0.45);
+    }
+    .toast.toast-error {
+      border-color: rgba(244, 63, 94, 0.5);
+    }
+    @keyframes toastIn {
+      from { opacity: 0; transform: translateY(-8px) scale(0.97); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .empty-state {
+      grid-column: 1 / -1;
+      text-align: center;
+      padding: 36px 20px;
+      background: var(--bg-card);
+      border: 1px dashed var(--border-strong);
+      border-radius: var(--radius-lg);
+      color: var(--text-secondary);
+      font-size: 13.5px;
+    }
+
+    /* =========================================================================
+       RESPONSIVE BREAKPOINTS
+       ========================================================================= */
+    @media (max-width: 1140px) {
+      .lkm-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .wear-calc-grid {
+        grid-template-columns: 1fr;
+      }
+      .tariff-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 820px) {
+      .sidebar {
+        display: none;
+      }
+      .main-wrap {
+        margin-left: 0;
+      }
+      .mobile-brand-mini {
+        display: flex;
+      }
+      .mobile-admin-trigger {
+        display: inline-flex;
+      }
+      .mobile-nav {
+        display: grid;
+      }
+      .top-header {
+        padding: 0 14px;
+      }
+      .main-content,
+      .main-content.lkm-compact-mode {
+        padding: 14px 14px 82px;
+      }
+      .lkm-footer {
+        bottom: 68px;
+      }
+      .consumables-grid,
+      .memos-grid,
+      .nomen-list {
+        grid-template-columns: 1fr;
+      }
+      .segmented-3 {
+        grid-template-columns: 1fr;
+      }
+      .toast-container {
+        left: 14px;
+        right: 14px;
+        top: 62px;
+      }
+    }
+
+    @media (max-width: 600px) {
+      .lkm-grid {
+        grid-template-columns: 1fr;
+      }
+      .form-grid-2 {
+        grid-template-columns: 1fr;
+      }
+      .header-title {
+        font-size: 14.5px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="app-shell">
+    <!-- =======================================================================
+         LEFT FIXED SIDEBAR (DESKTOP)
+         ======================================================================= -->
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <!-- Custom sleek car silhouette SVG -->
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M19 16.5h1.5a1.5 1.5 0 0 0 1.5-1.5v-2.2a2.2 2.2 0 0 0-1.6-2.1l-3.4-.9-2.5-3.1A2.6 2.6 0 0 0 12.4 6H7.2a2.5 2.5 0 0 0-2.2 1.3L3.2 10.6A2.6 2.6 0 0 0 2 12.8V15a1.5 1.5 0 0 0 1.5 1.5H5"/>
+            <circle cx="7.5" cy="16.5" r="2.2" stroke="#10b981"/>
+            <path d="M9.8 16.5h4.4"/>
+            <circle cx="16.5" cy="16.5" r="2.2" stroke="#10b981"/>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <div class="brand-title">ООО «РАЦ»</div>
+          <div class="brand-sub">Справочник убытков</div>
+        </div>
+      </div>
+
+      <nav class="sidebar-nav" id="desktop-nav" aria-label="Основная навигация">
+        <button class="nav-btn active" data-tab="tariffs">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+          <span>Тарифы</span>
+        </button>
+
+        <button class="nav-btn" data-tab="lkm">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M18.37 2.63 14 7l-1.59-1.59a2 2 0 0 0-2.82 0L8 7l9 9 1.59-1.59a2 2 0 0 0 0-2.82L17 10l4.37-4.37a2.12 2.12 0 1 0-3-3Z"/><path d="M9 8c-2 3-4 3.5-7 4l8 10c2-1 6-5 6-7"/></svg>
+          <span>ЛКМ</span>
+          <span id="sidebar-lkm-badge" class="nav-badge tabular hidden">0</span>
+        </button>
+
+        <button class="nav-btn" data-tab="consumables">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="m7.5 4.27 9 5.15"/><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/></svg>
+          <span>Расходники</span>
+        </button>
+
+        <button class="nav-btn" data-tab="wear">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/><path d="M16.24 7.76 19 5"/></svg>
+          <span>Износ</span>
+        </button>
+
+        <button class="nav-btn" data-tab="memos">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z"/></svg>
+          <span>Памятки</span>
+        </button>
+
+        <button class="nav-btn" data-tab="docs">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/></svg>
+          <span>Нормативка</span>
+        </button>
+      </nav>
+
+      <!-- Admin Control Panel in Sidebar Footer -->
+      <div class="sidebar-footer" id="sidebar-admin-area"></div>
+    </aside>
+
+    <!-- =======================================================================
+         MAIN WORKSPACE
+         ======================================================================= -->
+    <div class="main-wrap">
+      <!-- Top Header Bar -->
+      <header class="top-header">
+        <div class="header-left">
+          <div class="mobile-brand-mini">
+            <div class="brand-icon" style="width:30px;height:30px;border-radius:8px;">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M19 16.5h1.5a1.5 1.5 0 0 0 1.5-1.5v-2.2a2.2 2.2 0 0 0-1.6-2.1l-3.4-.9-2.5-3.1A2.6 2.6 0 0 0 12.4 6H7.2a2.5 2.5 0 0 0-2.2 1.3L3.2 10.6A2.6 2.6 0 0 0 2 12.8V15a1.5 1.5 0 0 0 1.5 1.5H5"/>
+                <circle cx="7.5" cy="16.5" r="2.2" stroke="#10b981"/>
+                <path d="M9.8 16.5h4.4"/>
+                <circle cx="16.5" cy="16.5" r="2.2" stroke="#10b981"/>
+              </svg>
+            </div>
+          </div>
+          <h1 class="header-title" id="header-section-title">Тарифы и правила расчета</h1>
+        </div>
+        <div class="header-right">
+          <div id="header-admin-badge" class="admin-pill-top hidden">
+            <span class="admin-dot"></span>
+            <span>Админ активен</span>
+          </div>
+          <button id="mobile-admin-btn" class="btn btn-sm btn-secondary mobile-admin-trigger">
+            Админ
+          </button>
+        </div>
+      </header>
+
+      <!-- Main Sections Container -->
+      <main class="main-content" id="main-content">
+
+        <!-- ===================================================================
+             SECTION 1: ТАРИФЫ
+             =================================================================== -->
+        <section id="section-tariffs" class="tab-section">
+          <!-- Prominent top banner: КАСКО есть СТОА -->
+          <div class="stoa-banner">
+            <div class="stoa-banner-icon">
+              <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+            </div>
+            <div class="stoa-banner-text" id="stoa-banner-container"></div>
+          </div>
+
+          <!-- 3 Segmented Sub-tabs -->
+          <div class="segmented segmented-full segmented-3" id="tariff-tabs">
+            <button class="seg-btn active" data-tariff="kasko_nostoa">КАСКО (нет СТОА)</button>
+            <button class="seg-btn" data-tariff="osago_avg">ОСАГО (средний рынок)</button>
+            <button class="seg-btn" data-tariff="repair_quality">Качество ремонта</button>
+          </div>
+
+          <!-- Active Tariff Card -->
+          <div class="card" style="margin-top: 14px;" id="tariff-card-body"></div>
+        </section>
+
+        <!-- ===================================================================
+             SECTION 2: ЛКМ (1-SCREEN COMPACT CALCULATOR)
+             =================================================================== -->
+        <section id="section-lkm" class="tab-section hidden">
+          <div class="lkm-wrap">
+            <!-- Compact Top Toolbar -->
+            <div class="lkm-toolbar">
+              <div class="lkm-body-seg" id="lkm-body-seg">
+                <button class="lkm-body-btn active" data-body="0">Седан / Хэтчбек 5-дв.</button>
+                <button class="lkm-body-btn" data-body="1">Хэтчбек 3-дв.</button>
+                <button class="lkm-body-btn" data-body="2">Универсал / Внедорожник</button>
+              </div>
+
+              <div class="lkm-controls-right">
+                <div class="lkm-quick-group">
+                  <button class="lkm-quick-btn tabular" id="lkm-add-01" title="Добавить +0,1 к коэффициенту">+0,1</button>
+                  <button class="lkm-quick-btn tabular" id="lkm-add-02" title="Добавить +0,2 к коэффициенту">+0,2</button>
+                  <span class="lkm-bonus-badge tabular hidden" id="lkm-bonus-badge">
+                    <span id="lkm-bonus-val">+0,0</span>
+                    <button class="lkm-bonus-clear" id="lkm-bonus-clear" title="Сбросить доп. коэффициент">×</button>
+                  </span>
+                </div>
+
+                <div class="lkm-rate-box">
+                  <label for="lkm-rate-input">Ставка ЛКМ:</label>
+                  <input type="number" id="lkm-rate-input" class="lkm-rate-input tabular" value="5000" min="0" step="100" />
+                  <span>₽</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- 3-Column Grid (All 27 Parts) -->
+            <div class="lkm-grid" id="lkm-grid"></div>
+
+            <!-- Sticky Compact Bottom Bar -->
+            <div class="lkm-footer">
+              <div class="lkm-stats">
+                <div class="lkm-stat">
+                  <span class="lkm-stat-lbl">Выбрано:</span>
+                  <span class="lkm-stat-val-count tabular" id="lkm-selected-count">0</span>
+                </div>
+                <div class="lkm-stat">
+                  <span class="lkm-stat-lbl">Коэффициент:</span>
+                  <span class="lkm-stat-val-coeff tabular" id="lkm-total-coeff">0</span>
+                </div>
+                <div class="lkm-stat">
+                  <span class="lkm-stat-lbl">Итого ЛКМ:</span>
+                  <span class="lkm-stat-val-sum tabular" id="lkm-total-sum">0 ₽</span>
+                </div>
+              </div>
+
+              <div class="lkm-footer-actions">
+                <button class="btn btn-sm btn-secondary" id="lkm-reset-btn">Сбросить</button>
+                <button class="btn btn-sm btn-emerald" id="lkm-copy-btn">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+                  <span>Скопировать</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ===================================================================
+             SECTION 3: РАСХОДНИКИ
+             =================================================================== -->
+        <section id="section-consumables" class="tab-section hidden">
+          <div style="margin-bottom:14px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;">
+            <p style="font-size:13px;color:var(--text-secondary);">Нажмите на любую стоимость, чтобы скопировать чистое число без пробелов в буфер обмена.</p>
+            <button id="consumables-save-btn" class="btn btn-sm btn-emerald hidden">Сохранить цены</button>
+          </div>
+          <div class="consumables-grid" id="consumables-grid"></div>
+        </section>
+
+        <!-- ===================================================================
+             SECTION 4: ИЗНОС (НОМЕНКЛАТУРА 0% + КАЛЬКУЛЯТОР ЕМ 755-П)
+             =================================================================== -->
+        <section id="section-wear" class="tab-section hidden">
+          <!-- Sub-tab Switcher (Nomenclature is Default!) -->
+          <div class="segmented segmented-full segmented-2" id="wear-subtabs" style="margin-bottom: 16px;">
+            <button class="seg-btn active" data-wear-tab="nomenclature">Номенклатура (0% износа)</button>
+            <button class="seg-btn" data-wear-tab="calculator">Калькулятор износа (ЕМ 755-П)</button>
+          </div>
+
+          <!-- Sub-view A: Nomenclature (102 items) -->
+          <div id="wear-view-nomenclature">
+            <div class="nomen-toolbar">
+              <div class="nomen-search-row">
+                <div class="search-box">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                  <input type="text" id="nomen-search" class="input" placeholder="Поиск по номенклатуре... например: рулевая, суппорт, подушка" autocomplete="off" />
+                  <button id="nomen-search-clear" class="search-clear hidden" title="Очистить">×</button>
+                </div>
+                <div class="match-counter tabular" id="nomen-match-count">Найдено: 102 из 102</div>
+              </div>
+
+              <div class="pills-row" id="nomen-filters">
+                <button class="pill active" data-range="all">Все (102)</button>
+                <button class="pill" data-range="1-2">Подушки и ремни (1–2)</button>
+                <button class="pill" data-range="3-61">Тормозная система (3–61)</button>
+                <button class="pill" data-range="62-89">Рулевое управление (62–89)</button>
+                <button class="pill" data-range="90-102">Сцепные устройства (90–102)</button>
+              </div>
+            </div>
+
+            <div class="nomen-list" id="nomen-list"></div>
+          </div>
+
+          <!-- Sub-view B: Wear Calculator (ЕМ 755-П) -->
+          <div id="wear-view-calculator" class="hidden">
+            <div class="wear-calc-grid">
+              <!-- Card A: Комплектующие изделия (п. 4.1, Прил. 4 ЕМ 755-П) -->
+              <div class="card">
+                <div class="calc-card-title">Комплектующие изделия</div>
+                <div class="calc-card-sub">п. 4.1, Приложение 4 к Положению Банка России № 755-П от 04.03.2021</div>
+
+                <div style="display:flex;flex-direction:column;gap:12px;">
+                  <div>
+                    <label class="field-label" for="wear-category">Категория и марка ТС (Приложение 4)</label>
+                    <select id="wear-category" class="select"></select>
+                    <div class="coeff-badges-row">
+                      <span class="coeff-pill tabular">ΔT = <strong id="wear-dt-badge">0,044</strong></span>
+                      <span class="coeff-pill tabular">ΔL = <strong id="wear-dl-badge">0,0025</strong></span>
+                    </div>
+                  </div>
+
+                  <div class="form-grid-2">
+                    <div>
+                      <label class="field-label" for="wear-date-start">Дата выпуска / начала экспл. ТС</label>
+                      <input type="date" id="wear-date-start" class="input tabular" />
+                    </div>
+                    <div>
+                      <label class="field-label" for="wear-date-dtp">Дата ДТП</label>
+                      <input type="date" id="wear-date-dtp" class="input tabular" />
+                    </div>
+                  </div>
+
+                  <div class="form-grid-2">
+                    <div>
+                      <label class="field-label" for="wear-age">Срок эксплуатации T<sub>ки</sub> (лет, окр. до 0,1)</label>
+                      <input type="number" id="wear-age" class="input tabular" step="0.1" min="0" value="5.0" />
+                    </div>
+                    <div>
+                      <label class="field-label" for="wear-mileage">Пробег на дату ДТП (км)</label>
+                      <input type="number" id="wear-mileage" class="input tabular" step="1000" min="0" value="85000" />
+                      <div id="wear-mileage-hint" style="font-size:11px;color:var(--text-muted);margin-top:4px;" class="tabular">L<sub>ки</sub> = 85,0 тыс. км</div>
+                    </div>
+                  </div>
+
+                  <label class="checkbox-row">
+                    <input type="checkbox" id="wear-corrosion" />
+                    <span style="font-size:12.5px;color:#e2e8f0;">Сквозная коррозия на детали <span style="color:var(--text-secondary);">(п. 4.4 — макс. износ 50%)</span></span>
+                  </label>
+                </div>
+
+                <div class="result-box">
+                  <div class="result-main-row">
+                    <div>
+                      <div class="result-big-lbl">Износ по ОСАГО (макс. 50%)</div>
+                      <div class="result-big-val tabular" id="wear-res-osago">0,0%</div>
+                    </div>
+                    <button class="btn btn-sm btn-emerald" id="wear-copy-parts-btn">
+                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+                      <span>Копировать</span>
+                    </button>
+                  </div>
+                  <div class="result-secondary">
+                    <div class="tabular">Расчетный (без ограничения): <strong style="color:#f8fafc;" id="wear-res-raw">0,0%</strong></div>
+                    <div class="formula-preview tabular" id="wear-formula-preview">И_ки = 100 × (1 − e^−(0.044 × 5.0 + 0.0025 × 85.0))</div>
+                  </div>
+                </div>
+                <div class="helper-note">
+                  Примечание: по ЕМ 755-П износ АКБ рассчитывается по общей формуле п. 4.1 (от даты изготовления/замены АКБ).
+                </div>
+              </div>
+
+              <!-- Card B: Износ шины (п. 4.5 ЕМ 755-П) -->
+              <div class="card">
+                <div class="calc-card-title">Износ шины</div>
+                <div class="calc-card-sub">п. 4.5 Единой методики ЦБ РФ № 755-П</div>
+
+                <div style="display:flex;flex-direction:column;gap:12px;">
+                  <div>
+                    <label class="field-label" for="tire-hdop">Тип ТС / шины (H<sub>доп</sub>)</label>
+                    <select id="tire-hdop" class="select">
+                      <option value="1.6">Легковые / N1 — 1,6 мм</option>
+                      <option value="1.0">Грузовые N2/N3 — 1,0 мм</option>
+                      <option value="2.0">Автобусы — 2,0 мм</option>
+                      <option value="0.8">Мотоциклы / мопеды — 0,8 мм</option>
+                      <option value="4.0">Зимние шины M+S — 4,0 мм</option>
+                    </select>
+                  </div>
+
+                  <div class="form-grid-2">
+                    <div>
+                      <label class="field-label" for="tire-hn">H<sub>н</sub> — новая шина (мм)</label>
+                      <input type="number" id="tire-hn" class="input tabular" step="0.1" min="0.1" value="8.0" />
+                    </div>
+                    <div>
+                      <label class="field-label" for="tire-hf">H<sub>ф</sub> — фактическая (мм)</label>
+                      <input type="number" id="tire-hf" class="input tabular" step="0.1" min="0" value="5.0" />
+                    </div>
+                  </div>
+
+                  <div>
+                    <label class="field-label" for="tire-age">Возраст шины (надбавка)</label>
+                    <select id="tire-age" class="select">
+                      <option value="0">До 3 лет (+0%)</option>
+                      <option value="15">От 3 до 5 лет (+15%)</option>
+                      <option value="25">Свыше 5 лет (+25%)</option>
+                    </select>
+                  </div>
+                </div>
+
+                <div class="result-box">
+                  <div class="result-main-row">
+                    <div>
+                      <div class="result-big-lbl">Износ по ОСАГО (до 50%)</div>
+                      <div class="result-big-val tabular" id="tire-res-osago">0,0%</div>
+                    </div>
+                    <button class="btn btn-sm btn-emerald" id="wear-copy-tire-btn">
+                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+                      <span>Копировать</span>
+                    </button>
+                  </div>
+                  <div class="result-secondary">
+                    <div class="tabular">Расчетный износ шины (с учетом возраста): <strong style="color:#f8fafc;" id="tire-res-raw">0,0%</strong></div>
+                    <div class="formula-preview tabular" id="tire-formula-preview">((8.0 − 5.0) / (8.0 − 1.6)) × 100 + 0%</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ===================================================================
+             SECTION 5: ПАМЯТКИ
+             =================================================================== -->
+        <section id="section-memos" class="tab-section hidden">
+          <div class="memos-top-bar">
+            <div class="search-box" style="min-width: 240px;">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+              <input type="text" id="memo-search" class="input" placeholder="Поиск по памяткам..." autocomplete="off" />
+              <button id="memo-search-clear" class="search-clear hidden" title="Очистить">×</button>
+            </div>
+            <button id="add-memo-btn" class="btn btn-emerald hidden">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+              <span>Добавить памятку</span>
+            </button>
+          </div>
+
+          <div class="pills-row" id="memo-tags-row" style="margin-bottom: 14px;"></div>
+
+          <div id="memos-container"></div>
+        </section>
+
+        <!-- ===================================================================
+             SECTION 6: НОРМАТИВКА
+             =================================================================== -->
+        <section id="section-docs" class="tab-section hidden">
+          <div class="segmented segmented-full segmented-2" id="docs-switcher" style="margin-bottom: 14px;">
+            <button class="seg-btn active" data-doc="em755">ЕМ ЦБ РФ № 755-П</button>
+            <button class="seg-btn" data-doc="minjust">Методика Минюста</button>
+          </div>
+
+          <div class="search-box" style="margin-bottom: 11px;">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            <input type="text" id="docs-search" class="input" placeholder="Поиск по пунктам и тексту (например: переход, 50%, скрытые, коррозия)..." autocomplete="off" />
+            <button id="docs-search-clear" class="search-clear hidden" title="Очистить">×</button>
+          </div>
+
+          <div class="pills-row" id="docs-bookmarks">
+            <button class="pill" data-bm="paint">Окраска / переходы</button>
+            <button class="pill" data-bm="wear">Износ 50% и 0%</button>
+            <button class="pill" data-bm="hidden">Скрытые повреждения</button>
+            <button class="pill" data-bm="replace">Ремонт vs Замена</button>
+            <button class="pill" data-bm="corrosion">Сквозная коррозия</button>
+          </div>
+
+          <div class="docs-list" id="docs-list"></div>
+        </section>
+
+      </main>
+    </div>
+  </div>
+
+  <!-- =========================================================================
+       MOBILE BOTTOM NAVIGATION BAR (6 TABS)
+       ========================================================================= -->
+  <nav class="mobile-nav" id="mobile-nav" aria-label="Мобильная навигация">
+    <button class="mob-btn active" data-tab="tariffs">
+      <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+      <span>Тарифы</span>
+    </button>
+    <button class="mob-btn" data-tab="lkm">
+      <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M18.37 2.63 14 7l-1.59-1.59a2 2 0 0 0-2.82 0L8 7l9 9 1.59-1.59a2 2 0 0 0 0-2.82L17 10l4.37-4.37a2.12 2.12 0 1 0-3-3Z"/><path d="M9 8c-2 3-4 3.5-7 4l8 10c2-1 6-5 6-7"/></svg>
+      <span>ЛКМ</span>
+      <span id="mobile-lkm-badge" class="mob-badge tabular hidden">0</span>
+    </button>
+    <button class="mob-btn" data-tab="consumables">
+      <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/></svg>
+      <span>Расх.</span>
+    </button>
+    <button class="mob-btn" data-tab="wear">
+      <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+      <span>Износ</span>
+    </button>
+    <button class="mob-btn" data-tab="memos">
+      <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z"/></svg>
+      <span>Памятки</span>
+    </button>
+    <button class="mob-btn" data-tab="docs">
+      <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/></svg>
+      <span>Норм.</span>
+    </button>
+  </nav>
+
+  <!-- =========================================================================
+       MODAL: ADMIN PIN LOGIN
+       ========================================================================= -->
+  <div id="modal-admin" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <div class="modal-head">
+        <div class="modal-title">Режим администратора</div>
+        <button class="modal-close" data-close-modal="modal-admin">✕</button>
+      </div>
+      <form id="admin-pin-form">
+        <label class="field-label" for="admin-pin-input">Введите PIN-код</label>
+        <input type="password" id="admin-pin-input" class="input tabular" placeholder="PIN (по умолчанию: 1234)" autocomplete="off" inputmode="numeric" />
+        <div id="admin-pin-err" class="hidden" style="color:#fb7185;font-size:12px;margin-top:6px;">Неверный PIN-код. Попробуйте снова.</div>
+        <div class="modal-foot">
+          <button type="button" class="btn btn-secondary" data-close-modal="modal-admin">Отмена</button>
+          <button type="submit" class="btn btn-primary">Войти</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- =========================================================================
+       MODAL: CONFIRM RESET ALL / DELETE
+       ========================================================================= -->
+  <div id="modal-confirm" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <div class="modal-head">
+        <div class="modal-title" id="confirm-title">Подтверждение</div>
+        <button class="modal-close" data-close-modal="modal-confirm">✕</button>
+      </div>
+      <p id="confirm-text" style="font-size:13.5px;color:var(--text-secondary);line-height:1.5;"></p>
+      <div class="modal-foot">
+        <button type="button" class="btn btn-secondary" data-close-modal="modal-confirm">Отмена</button>
+        <button type="button" class="btn btn-danger" id="confirm-ok-btn">Подтвердить</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================================
+       MODAL: ADD / EDIT MEMO
+       ========================================================================= -->
+  <div id="modal-memo" class="modal-backdrop hidden">
+    <div class="modal-card" style="max-width: 480px;">
+      <div class="modal-head">
+        <div class="modal-title" id="memo-modal-heading">Новая памятка</div>
+        <button class="modal-close" data-close-modal="modal-memo">✕</button>
+      </div>
+      <form id="memo-form" style="display:flex;flex-direction:column;gap:12px;">
+        <input type="hidden" id="memo-edit-id" />
+        <div>
+          <label class="field-label" for="memo-input-title">Заголовок</label>
+          <input type="text" id="memo-input-title" class="input" placeholder="Например: РЫНОК ТС" required />
+        </div>
+        <div>
+          <label class="field-label" for="memo-input-tag">Категория (тег)</label>
+          <select id="memo-input-tag" class="select">
+            <option value="Оценка">Оценка</option>
+            <option value="Расчеты">Расчеты</option>
+            <option value="Запчасти">Запчасти</option>
+            <option value="Окрас">Окрас</option>
+            <option value="Общее">Общее</option>
+          </select>
+        </div>
+        <div>
+          <label class="field-label" for="memo-input-body">Текст памятки</label>
+          <textarea id="memo-input-body" class="textarea" style="min-height:115px;" placeholder="Опишите правило или алгоритм..." required></textarea>
+        </div>
+        <label class="checkbox-row">
+          <input type="checkbox" id="memo-input-pinned" checked />
+          <span style="font-size:13px;">Закрепить вверху списка</span>
+        </label>
+        <div class="modal-foot" style="margin-top:4px;">
+          <button type="button" class="btn btn-secondary" data-close-modal="modal-memo">Отмена</button>
+          <button type="submit" class="btn btn-emerald">Сохранить</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Toast Notification Container -->
+  <div class="toast-container" id="toast-container" aria-live="polite"></div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      /* =======================================================================
+         PWA DYNAMIC MANIFEST (ZERO EXTERNAL FILES)
+         ======================================================================= */
+      try {
+        const manifestObj = {
+          name: 'ООО «РАЦ» — Справочник убытков',
+          short_name: 'РАЦ Справочник',
+          start_url: '.',
+          display: 'standalone',
+          background_color: '#0b0f19',
+          theme_color: '#0b0f19',
+          description: 'Справочник убытков ОСАГО и КАСКО для команды ООО «РАЦ»'
+        };
+        const blob = new Blob([JSON.stringify(manifestObj)], { type: 'application/manifest+json' });
+        const link = document.createElement('link');
+        link.rel = 'manifest';
+        link.href = URL.createObjectURL(blob);
+        document.head.appendChild(link);
+      } catch (e) {
+        // Ignore manifest errors in restricted sandboxes
+      }
+
+      /* =======================================================================
+         DEFAULT DATA DEFINITIONS
+         ======================================================================= */
+      const STORAGE_KEY = 'rac_osago_helper_data_v3';
+      const ADMIN_PIN = '1234';
+
+      const SECTION_TITLES = {
+        tariffs: 'Тарифы и правила расчета',
+        lkm: 'Калькулятор ЛКМ',
+        consumables: 'Расходники',
+        wear: 'Износ и номенклатура 0%',
+        memos: 'Памятки команды',
+        docs: 'Нормативная база'
+      };
+
+      const DEFAULT_TARIFFS = {
+        stoaBanner: 'КАСКО — есть СТОА в регионе: берем всё по СТОА в регионе (по таблице).',
+        tabs: {
+          kasko_nostoa: {
+            title: 'КАСКО (нет СТОА)',
+            nch: 'Иномарки — 1600 н/ч | Отечественные — 1200 н/ч',
+            zch: 'Средняя по региону EMEX со сроком поставки до 30 дней с рейтингом продавца 4+ звезды',
+            lkm: '5000 руб. на элемент по таблице коэффициентов'
+          },
+          osago_avg: {
+            title: 'ОСАГО (средний рынок)',
+            nch: 'Иномарки — 1600 н/ч | Отечественные — 1200 н/ч',
+            zch: 'Средняя по региону EMEX со сроком поставки до 30 дней с рейтингом продавца 4+ звезды',
+            lkm: '5000 руб. на элемент по таблице коэффициентов'
+          },
+          repair_quality: {
+            title: 'Качество ремонта',
+            nch: 'Как средний рынок (Иномарки — 1600 н/ч | Отечественные — 1200 н/ч)',
+            zch: 'Средняя из трех источников: (EMEX + Exist + Autodoc) / 3 = цена в кальке',
+            lkm: '5000 руб. на элемент по таблице коэффициентов'
+          }
+        }
+      };
+
+      // All 27 Paint Parts: c = [Sedan/Hatch5, Hatch3, Wagon/SUV], p = partial coeffs (optional)
+      const DEFAULT_LKM_PARTS = [
+        { id: 1, name: 'Бампер передний/задний', c: [1, 1, 1] },
+        { id: 2, name: 'Панель передняя', c: [0.5, 0.5, 0.5] },
+        { id: 3, name: 'Панель задняя', c: [0.5, 0.5, 0.5] },
+        { id: 4, name: 'Крыло переднее', c: [0.8, 0.8, 0.8] },
+        { id: 5, name: 'Усилитель бампера перед./зад.', c: [0.3, 0.3, 0.3] },
+        { id: 6, name: 'Капот', c: [1.3, 1.3, 1.3] },
+        { id: 7, name: 'Брызговик + усилитель (сумм. / пер. ч.)', c: [0.5, 0.5, 0.5], p: [0.2, 0.2, 0.2] },
+        { id: 8, name: 'Лонжерон перед./зад. в сборе (пер. ч.)', c: [0.5, 0.5, 0.5], p: [0.2, 0.2, 0.2] },
+        { id: 9, name: 'Стойка в/о в сборе (частично)', c: [0.5, 0.5, 0.5], p: [0.3, 0.3, 0.3] },
+        { id: 10, name: 'Дверь боковая', c: [1, 1.2, 1] },
+        { id: 11, name: 'Крышка багажника, дверь задка', c: [1, 1, 1] },
+        { id: 12, name: 'Крыша', c: [1.35, 1.35, 1.5] },
+        { id: 13, name: 'Боковая панель крыши', c: [0.6, 0.6, 0.6] },
+        { id: 14, name: 'Стойка центральная', c: [0.6, null, 0.6] },
+        { id: 15, name: 'Порог, накладка порога целая', c: [0.7, 0.7, 0.7] },
+        { id: 16, name: 'Крыло заднее, боковина задняя', c: [1, 1.2, 1] },
+        { id: 17, name: 'Пол багажника', c: [0.5, 0.5, 0.5] },
+        { id: 18, name: 'Арка наружная/внутренняя', c: [0.3, 0.3, 0.3] },
+        { id: 19, name: 'Суппорт фонаря', c: [0.2, 0.2, 0.2] },
+        { id: 20, name: 'Желоб водостока', c: [0.2, 0.2, 0.2] },
+        { id: 21, name: 'Зеркало / накладка зеркала', c: [0.3, 0.3, 0.3] },
+        { id: 22, name: 'Молдинг двери/боковины', c: [0.3, 0.3, 0.3] },
+        { id: 23, name: 'Молдинг переднего крыла (короткий)', c: [0.2, 0.2, 0.2] },
+        { id: 24, name: 'Расширитель крыла / накл. двери >20%', c: [0.4, 0.4, 0.4] },
+        { id: 25, name: 'Решетка радиатора', c: [0.3, 0.3, 0.3] },
+        { id: 26, name: 'Лючок топливного бака', c: [0.2, 0.2, 0.2] },
+        { id: 27, name: 'Ручка двери', c: [0.2, 0.2, 0.2] }
+      ];
+
+      const DEFAULT_CONSUMABLES = [
+        {
+          id: 'sealant',
+          title: 'ГЕРМЕТИК СТЕКОЛЬНЫЙ',
+          color: 'blue',
+          items: [
+            { id: 's1', name: 'Лобовое / Заднее', price: 2000 },
+            { id: 's2', name: 'Форточка', price: 1000 },
+            { id: 's3', name: 'Кузовной', price: 2100 }
+          ]
+        },
+        {
+          id: 'grz',
+          title: 'ГРЗ',
+          color: 'emerald',
+          items: [
+            { id: 'g1', name: 'Стандартный', price: 1500 },
+            { id: 'g2', name: 'Квадратный', price: 1800 },
+            { id: 'g3', name: 'Мото | Прицеп | Квадроцикл | Трактор', price: 1500 }
+          ]
+        }
+      ];
+
+      const DEFAULT_MEMOS = [
+        {
+          id: 'memo-market',
+          title: 'РЫНОК ТС',
+          tag: 'Оценка',
+          pinned: true,
+          body: 'Расчет рыночной стоимости ТС производится через сайт Вестник авторынка.\nЕсли на «Вестнике авторынка» нет нужного ТС, то расчет идет по: AVITO / AUTO.RU / DROM.'
+        },
+        {
+          id: 'memo-uts',
+          title: 'УТС',
+          tag: 'Расчеты',
+          pinned: true,
+          body: 'Критерии расчета УТС:\n• Легковые ТС — возраст до 5 лет, без дефектов эксплуатации (ДЭ), с пробегом, не превышающим среднегодовой более чем в 2 раза.\n• Грузовые ТС — возраст до 3 лет, без дефектов эксплуатации (ДЭ).'
+        }
+      ];
+
+      // Exact 102 Zero-Wear Nomenclature Items (Verbatim)
+      const NOMENCLATURE_102 = [
+        'Подушки безопасности (устройства, устанавливаемые на транспортном средстве, которые в случае удара транспортного средства автоматически раскрывают эластичный компонент, предназначенный для поглощения энергии удара, посредством сжатия содержащегося в нем газа).',
+        'Ремни безопасности, включая замки крепления, устройства натяжения и ограничения усилий, детские удерживающие устройства.',
+        'Баллоны конденсационные пневматической системы тормозов.',
+        'Влагоотделители пневматической системы тормозов.',
+        'Воздухораспределители пневматической системы тормозов.',
+        'Головки соединительные пневматической системы тормозов.',
+        'Датчики пневматической системы тормозов.',
+        'Камеры тормозные пневматической системы тормозов.',
+        'Клапаны перепускные пневматической системы тормозов.',
+        'Клапаны защитные пневматической системы тормозов.',
+        'Клапаны ускорительные пневматической системы тормозов.',
+        'Клапаны управления тормозами прицепа пневматической системы тормозов.',
+        'Компрессоры пневматической системы тормозов.',
+        'Краны тормозные пневматической системы тормозов.',
+        'Краны разобщительные пневматической системы тормозов.',
+        'Краны управления тормозами прицепа пневматической системы тормозов.',
+        'Манометры пневматической системы тормозов.',
+        'Регуляторы давления пневматической системы тормозов.',
+        'Регуляторы тормозных сил пневматической системы тормозов.',
+        'Редукторы пневматической системы тормозов.',
+        'Ресиверы (баллоны воздушные) пневматической системы тормозов.',
+        'Трубопроводы пневматической системы тормозов.',
+        'Фильтры воздушные пневматической системы тормозов.',
+        'Измерительные устройства электронно-пневматических тормозных систем.',
+        'Электронные блоки управления электронно-пневматических тормозных систем.',
+        'Исполнительные механизмы электронно-пневматических тормозных систем.',
+        'Бачки расширительные главного тормозного цилиндра гидравлической системы тормозов.',
+        'Клапаны выпуска воздуха гидравлической системы тормозов.',
+        'Регуляторы тормозных сил гидравлической системы тормозов.',
+        'Насосы вакуумные гидравлической системы тормозов.',
+        'Трубопроводы гидравлической системы тормозов.',
+        'Усилители гидравлической системы тормозов.',
+        'Цилиндры главные тормозные гидравлической системы тормозов.',
+        'Цилиндры рабочие тормозные гидравлической системы тормозов.',
+        'Аккумуляторы давления антиблокировочной тормозной системы.',
+        'Блоки управления антиблокировочной тормозной системы.',
+        'Датчики скорости вращения колеса антиблокировочной тормозной системы.',
+        'Насосы антиблокировочной тормозной системы.',
+        'Реле гидравлического насоса антиблокировочной тормозной системы.',
+        'Реле магнитного клапана антиблокировочной тормозной системы.',
+        'Барабаны тормозные.',
+        'Датчики износа тормозных колодок.',
+        'Датчики положения педали тормоза.',
+        'Диски тормозные.',
+        'Индикаторы неисправности тормозной системы.',
+        'Кронштейны крепления педали тормоза.',
+        'Колодки тормозные.',
+        'Колодочный тормоз трамвая.',
+        'Механизмы тормозные в сборе.',
+        'Накладки тормозные.',
+        'Педали тормоза.',
+        'Пружины педали тормоза.',
+        'Пружины тормозных колодок.',
+        'Пылезащитные чехлы тормозной системы.',
+        'Регулировочные механизмы барабанного тормоза.',
+        'Регуляторы давления тормозной системы.',
+        'Рельсовый тормоз трамвая.',
+        'Рычаги поворотные тормозного механизма.',
+        'Рычаги (ручки) ручного тормоза мотоциклов.',
+        'Суппорты.',
+        'Тяги педали тормоза.',
+        'Аккумуляторы давления рулевого управления.',
+        'Бачки расширительные насоса гидроусилителя рулевого управления.',
+        'Валы рулевого привода.',
+        'Картеры рулевого механизма.',
+        'Клапаны управления гидравлического усилителя руля.',
+        'Колеса рулевые.',
+        'Колонки рулевого управления.',
+        'Кулаки поворотные рулевого управления.',
+        'Манжеты рулевого механизма.',
+        'Механизмы рулевые в сборе.',
+        'Наконечники рулевой тяги.',
+        'Насосы гидроусилителя рулевого управления.',
+        'Опоры промежуточные рулевого привода.',
+        'Радиаторы масляные гидравлического усилителя рулевого управления.',
+        'Распределитель рулевого усилителя.',
+        'Шестерни рулевого механизма.',
+        'Рейки рулевые.',
+        'Ремни насоса гидравлического усилителя руля.',
+        'Сошки.',
+        'Трубопроводы гидроусилителя рулевого управления.',
+        'Тяги рулевые.',
+        'Усилители гидравлические рулевого управления.',
+        'Усилители электрические рулевого управления.',
+        'Цилиндры силовые рулевых усилителей.',
+        'Шарниры рулевого управления.',
+        'Рули мотоциклетного типа.',
+        'Демпферы руля мотоциклов.',
+        'Тросы управления тормоза мотоциклом.',
+        'Брусы тяговые сцепных устройств.',
+        'Головки сцепные.',
+        'Кронштейны тяговых сцепных устройств.',
+        'Крюки запорные сцепных устройств.',
+        'Опорно-сцепные устройства.',
+        'Подушки резиновые сцепных устройств.',
+        'Пружины сцепных устройств.',
+        'Сцепные устройства крючкового типа.',
+        'Тяги сцепные.',
+        'Фланцы соединительные сцепных устройств.',
+        'Шаровые наконечники сцепных устройств.',
+        'Шкворни сцепные.',
+        'Сцепные устройства трамвая.'
+      ];
+
+      // Exact Приложение 4 coefficients of Положение ЦБ РФ № 755-П
+      const WEAR_CATEGORIES_755P = [
+        { label: '1. Легковые РФ/СНГ: ВАЗ (Lada), ГАЗ, ЗАЗ, ТагАЗ, УАЗ, ИЖ, АЗЛК', dT: 0.057, dL: 0.0030 },
+        { label: '2. Легковые Китай/Азия (кр. Японии и Кореи): Brilliance, BYD, Chery, Changan, Derways, Daewoo, Doninvest, FAW, Geely, Great Wall, Hafei, Haima, Lifan, Luxgen, Xin Kai, Dacia, Iran Khodro', dT: 0.057, dL: 0.0029 },
+        { label: '3. Легковые Европа: Alfa Romeo, Audi, Aston Martin, Bentley, BMW, Bugatti, Ferrari, Jaguar, Maserati, Porsche, Mercedes-Benz, Mini, Rover, Citroen, Fiat, Ford, Opel, Peugeot, Renault, Saab, SEAT, Skoda, Volkswagen, Volvo, Land Rover', dT: 0.042, dL: 0.0023 },
+        { label: '4. Легковые Америка: Acura, Buick, Cadillac, Chevrolet, Chrysler, Dodge, Hummer, Infiniti, Jeep, Lexus, Lincoln, Mercury, Pontiac', dT: 0.045, dL: 0.0024 },
+        { label: '5. Легковые Корея + Chevrolet Niva: Hyundai, Kia, Ssang Yong, Chevrolet Niva', dT: 0.052, dL: 0.0026 },
+        { label: '6. Легковые Япония: Daihatsu, Datsun, Honda, Isuzu, Mazda, Mitsubishi, Nissan, Subaru, Suzuki, Toyota', dT: 0.044, dL: 0.0025 },
+        { label: '7. Прочие легковые автомобили', dT: 0.055, dL: 0.0028 },
+        { label: '8. Грузовые (бортовые, фургоны, самосвалы, тягачи) — пр-ва СССР, РФ и СНГ', dT: 0.077, dL: 0.0023 },
+        { label: '9. Грузовые (бортовые, фургоны, самосвалы, тягачи) — иностранные (кроме СНГ)', dT: 0.072, dL: 0.0017 },
+        { label: '10. Грузовые (бортовые, фургоны, самосвалы, тягачи) — п. 3 Прил. 4 (независимо от марки)', dT: 0.113, dL: 0.0008 },
+        { label: '11. Автобусы (независимо от марки)', dT: 0.098, dL: 0.0008 },
+        { label: '12. Троллейбусы и вагоны трамваев', dT: 0.09, dL: 0 },
+        { label: '13. Прицепы и полуприцепы для грузовых автомобилей', dT: 0.06, dL: 0 },
+        { label: '14. Прицепы для легковых и жилых автомобилей', dT: 0.07, dL: 0 },
+        { label: '15. Мотоциклы', dT: 0.09, dL: 0 },
+        { label: '16. Скутеры, мопеды, мотороллеры', dT: 0.15, dL: 0 },
+        { label: '17. Тракторы, самоходная, спецтехника', dT: 0.04, dL: 0 },
+        { label: '18. Велосипеды', dT: 0.04, dL: 0 }
+      ];
+
+      // Normative Docs Data (ЕМ ЦБ РФ № 755-П & Методика Минюста)
+      const NORMATIVE_DOCS = {
+        em755: [
+          {
+            id: 'em-1',
+            clause: 'п. 3.5 / 3.6',
+            title: 'Окраска деталей, окраска переходом и частичная окраска',
+            tags: ['paint'],
+            text: 'Назначение окраски зависит от площади и расположения повреждения. Если площадь повреждения не превышает 25% поверхности элемента и повреждение не затрагивает ребра жесткости или границы сопряжения, назначается частичная (локальная) окраска.\n\nОкраска переходом (плавный переход на смежные элементы) применяется для покрытий металлик/перламутр/трехслойных, когда зона ремонта на детали расположена ближе 20–25 см к границе сопряженного элемента. Повторная окраска детали с уже имевшимися до ДТП дефектами ЛКП (сколы, царапины, отслоение ЛКП в зоне ремонта) не назначается, если ранее требовалась полная окраска этой детали.'
+          },
+          {
+            id: 'em-2',
+            clause: 'п. 4.1 – 4.3',
+            title: 'Ограничение износа 50% и детали с 0% износа',
+            tags: ['wear'],
+            text: 'Максимальное значение износа комплектующих изделий (деталей, узлов, агрегатов), подлежащих замене по ОСАГО, не может превышать 50% (ст. 12 Закона об ОСАГО, п. 4.1 ЕМ 755-П).\n\nДля комплектующих изделий, включенных в утвержденную Номенклатуру (подушки и ремни безопасности, элементы тормозной системы, рулевого управления и сцепных устройств — всего 102 позиции), значение износа принимается равным 0%.\n\nСрок эксплуатации T_ки рассчитывается от даты выпуска (или начала эксплуатации) до даты ДТП с округлением до десятых долей года (п. 4.3).'
+          },
+          {
+            id: 'em-3',
+            clause: 'п. 4.4',
+            title: 'Сквозная коррозия и ранее существовавшие повреждения',
+            tags: ['corrosion', 'wear'],
+            text: 'Если на подлежащей замене кузовной детали в зоне повреждения либо за ее пределами зафиксирована сквозная коррозия (или разрушение металла от коррозии), значение износа данной детали принимается равным предельно допустимому — 50% (независимо от возраста и пробега ТС).\n\nПри наличии дефектов эксплуатации, не относящихся к данному ДТП, стоимость устранения несвязанных повреждений в расчет не включается.'
+          },
+          {
+            id: 'em-4',
+            clause: 'п. 1.7 / 3.3',
+            title: 'Скрытые повреждения и дополнительный осмотр',
+            tags: ['hidden'],
+            text: 'В расчет включаются только повреждения, зафиксированные в акте осмотра и подтвержденные фотоматериалами. При наличии признаков возможных скрытых повреждений (смещение зазоров, деформация сопряженных усилителей, лонжеронов, креплений) в акте осмотра делается отметка о необходимости дефектовки / дополнительного осмотра в разобранном виде на СТОА.\n\nВключение скрытых повреждений «предположительно» без фотофиксации не допускается.'
+          },
+          {
+            id: 'em-5',
+            clause: 'п. 3.3 – 3.4',
+            title: 'Критерии выбора: Ремонт vs Замена',
+            tags: ['replace'],
+            text: 'Замена детали назначается при экономической нецелесообразности ремонта (стоимость ремонта превышает стоимость новой детали с учетом износа и работ по замене) либо при технической невозможности восстановления заводских параметров безопасности и геометрии.\n\nОриентиры для замены: разрывы металла, складки на ребрах жесткости, деформация более 30–50% площади лицевой панели, трещины и вырывы креплений пластиковых деталей (бамперы, фары), повреждение силовых элементов кузова без возможности безопасной правки.'
+          },
+          {
+            id: 'em-6',
+            clause: 'п. 4.5',
+            title: 'Расчет износа шин и АКБ',
+            tags: ['wear'],
+            text: 'Износ шины определяется по фактической остаточной высоте рисунка протектора H_ф относительно высоты новой шины H_н и минимально допустимой высоты H_доп (1,6 мм — легковые, 1,0 мм — грузовые, 2,0 мм — автобусы, 0,8 мм — мото, 4,0 мм — зимние M+S). Для шин возрастом от 3 до 5 лет прибавляется 15%, свыше 5 лет — 25%. Итог по ОСАГО ограничивается 50%.\n\nПо редакции ЕМ 755-П отдельная формула для АКБ исключена — износ аккумулятора рассчитывается по общей формуле п. 4.1 (от даты выпуска/установки АКБ).'
+          }
+        ],
+        minjust: [
+          {
+            id: 'mj-1',
+            clause: 'Разд. 5 / 7',
+            title: 'Окраска деталей и сопряженные переходы (Минюст)',
+            tags: ['paint'],
+            text: 'В соответствии с Методическими рекомендациями Минюста РФ для судебных экспертов при окраске металлизированных, перламутровых и сложных цветов допускается назначение окраски методом плавного перехода на смежные детали для обеспечения совпадения оттенка.\n\nПри наличии на детали эксплуатационных дефектов ЛКП (требующих перекраски до ДТП) окраска детали может не включаться, либо учитывается в соответствии с характером повреждений и технологией завода-изготовителя.'
+          },
+          {
+            id: 'mj-2',
+            clause: 'Разд. 6',
+            title: 'Расчет физического износа по Методике Минюста (судебная)',
+            tags: ['wear', 'corrosion'],
+            text: 'В отличие от ЕМ 755-П, в судебной экспертизе по методике Минюста (при взыскании ущерба с виновника по ст. 15, 1064 ГК РФ) расчет рыночной стоимости восстановительного ремонта производится без учета износа либо с определением действительного (расчетного) износа без искусственного порога 50% — в зависимости от поставленных судом вопросов.\n\nПри наличии сквозной коррозии и критических дефектов эксплуатации износ детали может устанавливаться до 80–100% при расчете с износом.'
+          },
+          {
+            id: 'mj-3',
+            clause: 'Разд. 4',
+            title: 'Скрытые повреждения и трасологическое соответствие',
+            tags: ['hidden'],
+            text: 'Эксперт устанавливает причинно-следственную связь каждого повреждения с механизмом рассматриваемого ДТП. Скрытые повреждения подлежат включению в расчет только после их документального подтверждения (акт дефектовки, фотоматериалы разборки) и проверки на соответствие направлению и силе удара.'
+          },
+          {
+            id: 'mj-4',
+            clause: 'Разд. 5.2',
+            title: 'Ремонт или замена: технологический и экономический критерии',
+            tags: ['replace'],
+            text: 'Решение о замене элемента принимается при нарушении прочностных характеристик, невозможности восстановления формы без ослабления конструкции или если затраты на ремонтные воздействия (с учетом правки, подготовки, окраски) превышают стоимость замены детали.\n\nПластиковые элементы с разрывами в зоне креплений, оптические приборы с трещинами корпуса/отражателя и элементы систем пассивной безопасности подлежат безусловной замене.'
+          },
+          {
+            id: 'mj-5',
+            clause: 'Разд. 8',
+            title: 'Утрата товарной стоимости (УТС)',
+            tags: ['wear', 'paint'],
+            text: 'УТС рассчитывается для ТС, не имеющих эксплуатационных дефектов и ранее не подвергавшихся восстановительному ремонту поврежденных элементов:\n• Легковые автомобили — срок эксплуатации до 5 лет (в ряде методик износ не более 35–40%), пробег не превышает среднегодовой более чем в 2 раза.\n• Грузовые автомобили — срок эксплуатации до 3 лет, без дефектов эксплуатации.\nУТС начисляется при выполнении ремонтных воздействий и окраске наружных кузовных элементов, нарушающих заводское покрытие или геометрию.'
+          }
+        ]
+      };
+
+      /* =======================================================================
+         STATE MANAGEMENT & LOCALSTORAGE PERSISTENCE
+         ======================================================================= */
+      function deepClone(obj) {
+        return JSON.parse(JSON.stringify(obj));
+      }
+
+      function loadPersistedData() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) {
+            return {
+              tariffs: deepClone(DEFAULT_TARIFFS),
+              lkmParts: deepClone(DEFAULT_LKM_PARTS),
+              consumables: deepClone(DEFAULT_CONSUMABLES),
+              memos: deepClone(DEFAULT_MEMOS)
+            };
+          }
+          const parsed = JSON.parse(raw);
+          return {
+            tariffs: parsed.tariffs || deepClone(DEFAULT_TARIFFS),
+            lkmParts: Array.isArray(parsed.lkmParts) && parsed.lkmParts.length === 27 ? parsed.lkmParts : deepClone(DEFAULT_LKM_PARTS),
+            consumables: Array.isArray(parsed.consumables) ? parsed.consumables : deepClone(DEFAULT_CONSUMABLES),
+            memos: Array.isArray(parsed.memos) ? parsed.memos : deepClone(DEFAULT_MEMOS)
+          };
+        } catch (e) {
+          return {
+            tariffs: deepClone(DEFAULT_TARIFFS),
+            lkmParts: deepClone(DEFAULT_LKM_PARTS),
+            consumables: deepClone(DEFAULT_CONSUMABLES),
+            memos: deepClone(DEFAULT_MEMOS)
+          };
+        }
+      }
+
+      let db = loadPersistedData();
+
+      function savePersistedData() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(db));
+        } catch (e) {
+          showToast('Не удалось сохранить в localStorage', 'error');
+        }
+      }
+
+      const uiState = {
+        activeTab: 'tariffs',
+        isAdmin: false,
+        activeTariffTab: 'kasko_nostoa',
+        lkmBodyType: 0, // 0: sedan/hatch5, 1: hatch3, 2: wagon/suv
+        lkmRate: 5000,
+        lkmBonus: 0, // tenths integer (e.g. 3 => 0.3)
+        lkmSelections: {}, // partId -> { qty: number, partial: boolean }
+        wearSubTab: 'nomenclature', // default!
+        nomenSearch: '',
+        nomenRange: 'all',
+        memoSearch: '',
+        memoTag: 'Все',
+        docSource: 'em755',
+        docSearch: '',
+        docBookmark: null,
+        docOpenIds: new Set(['em-1'])
+      };
+
+      /* =======================================================================
+         UTILITIES: ESCAPE, HIGHLIGHT, CLIPBOARD, TOAST, MODAL
+         ======================================================================= */
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      function highlightText(text, query) {
+        const safe = escapeHtml(text);
+        if (!query || !query.trim()) return safe;
+        const escapedQuery = query.trim().replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+        try {
+          const re = new RegExp('(' + escapedQuery + ')', 'gi');
+          return safe.replace(re, '<mark class="hl">$1</mark>');
+        } catch (e) {
+          return safe;
+        }
+      }
+
+      function formatCoeff(num) {
+        if (num === null || num === undefined || isNaN(num)) return '—';
+        const rounded = Math.round(num * 100) / 100;
+        return String(rounded).replace('.', ',');
+      }
+
+      function formatRub(num) {
+        return Math.round(num).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ' ') + ' ₽';
+      }
+
+      function copyToClipboard(text, message) {
+        const str = String(text);
+        let copied = false;
+        try {
+          const ta = document.createElement('textarea');
+          ta.value = str;
+          ta.setAttribute('readonly', '');
+          ta.style.position = 'fixed';
+          ta.style.top = '-9999px';
+          ta.style.left = '-9999px';
+          document.body.appendChild(ta);
+          ta.focus();
+          ta.select();
+          copied = document.execCommand('copy');
+          document.body.removeChild(ta);
+        } catch (e) {
+          copied = false;
+        }
+
+        if (!copied && navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(str).then(
+            () => showToast(message || ('Скопировано: ' + str), 'success'),
+            () => showToast('Не удалось скопировать текст', 'error')
+          );
+          return;
+        }
+
+        if (copied) {
+          showToast(message || ('Скопировано: ' + str), 'success');
+        } else {
+          showToast('Не удалось скопировать текст', 'error');
+        }
+      }
+
+      function showToast(text, type = 'success') {
+        const container = document.getElementById('toast-container');
+        const el = document.createElement('div');
+        el.className = 'toast' + (type === 'info' ? ' toast-info' : type === 'error' ? ' toast-error' : '');
+        const iconColor = type === 'error' ? '#fb7185' : type === 'info' ? '#60a5fa' : '#34d399';
+        const iconSvg = type === 'error'
+          ? `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="${iconColor}" stroke-width="2.3"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>`
+          : `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="${iconColor}" stroke-width="2.4"><polyline points="20 6 9 17 4 12"/></svg>`;
+        el.innerHTML = iconSvg + '<span>' + escapeHtml(text) + '</span>';
+        container.appendChild(el);
+        setTimeout(() => {
+          el.style.opacity = '0';
+          el.style.transform = 'translateY(-6px)';
+          el.style.transition = 'all 180ms ease';
+          setTimeout(() => el.remove(), 190);
+        }, 2300);
+      }
+
+      let confirmCallback = null;
+      function openConfirmModal(title, text, okLabel, onConfirm) {
+        document.getElementById('confirm-title').textContent = title;
+        document.getElementById('confirm-text').textContent = text;
+        document.getElementById('confirm-ok-btn').textContent = okLabel || 'Подтвердить';
+        confirmCallback = onConfirm;
+        document.getElementById('modal-confirm').classList.remove('hidden');
+      }
+
+      function closeModal(id) {
+        const el = document.getElementById(id);
+        if (el) el.classList.add('hidden');
+      }
+
+      /* =======================================================================
+         NAVIGATION & ADMIN UI
+         ======================================================================= */
+      function switchTab(tabId) {
+        uiState.activeTab = tabId;
+        document.querySelectorAll('.tab-section').forEach(sec => sec.classList.add('hidden'));
+        const activeSec = document.getElementById('section-' + tabId);
+        if (activeSec) activeSec.classList.remove('hidden');
+
+        document.querySelectorAll('#desktop-nav .nav-btn, #mobile-nav .mob-btn').forEach(btn => {
+          btn.classList.toggle('active', btn.dataset.tab === tabId);
+        });
+
+        document.getElementById('header-section-title').textContent = SECTION_TITLES[tabId] || 'Справочник';
+        document.getElementById('main-content').classList.toggle('lkm-compact-mode', tabId === 'lkm');
+        window.scrollTo({ top: 0, behavior: 'instant' });
+      }
+
+      function renderAdminControls() {
+        const sidebarArea = document.getElementById('sidebar-admin-area');
+        const headerBadge = document.getElementById('header-admin-badge');
+        const mobileBtn = document.getElementById('mobile-admin-btn');
+
+        if (uiState.isAdmin) {
+          headerBadge.classList.remove('hidden');
+          mobileBtn.textContent = 'Выйти';
+          mobileBtn.className = 'btn btn-sm btn-danger mobile-admin-trigger';
+          sidebarArea.innerHTML = `
+            <div class="admin-active-box">
+              <div class="admin-active-label">
+                <span class="admin-dot"></span>
+                <span>Админ активен</span>
+              </div>
+              <div class="admin-active-actions">
+                <button class="btn btn-sm btn-danger" id="btn-admin-reset" style="padding:6px 8px;font-size:11.5px;">Сбросить всё</button>
+                <button class="btn btn-sm btn-secondary" id="btn-admin-logout" style="padding:6px 8px;font-size:11.5px;">Выйти</button>
+              </div>
+            </div>
+          `;
+          document.getElementById('btn-admin-reset').addEventListener('click', handleResetAllClick);
+          document.getElementById('btn-admin-logout').addEventListener('click', logoutAdmin);
+        } else {
+          headerBadge.classList.add('hidden');
+          mobileBtn.textContent = 'Админ';
+          mobileBtn.className = 'btn btn-sm btn-secondary mobile-admin-trigger';
+          sidebarArea.innerHTML = `
+            <button class="btn-admin-unlock" id="btn-admin-open">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+              <span>Режим админа</span>
+            </button>
+          `;
+          document.getElementById('btn-admin-open').addEventListener('click', openAdminModal);
+        }
+
+        // Re-render all admin-sensitive views
+        renderTariffs();
+        renderLkmGrid();
+        renderConsumables();
+        renderMemos();
+      }
+
+      function openAdminModal() {
+        document.getElementById('admin-pin-input').value = '';
+        document.getElementById('admin-pin-err').classList.add('hidden');
+        document.getElementById('modal-admin').classList.remove('hidden');
+        setTimeout(() => document.getElementById('admin-pin-input').focus(), 60);
+      }
+
+      function logoutAdmin() {
+        uiState.isAdmin = false;
+        renderAdminControls();
+        showToast('Режим администратора выключен', 'info');
+      }
+
+      function handleResetAllClick() {
+        openConfirmModal(
+          'Сбросить все настройки?',
+          'Все измененные тарифы, коэффициенты ЛКМ, цены расходников и памятки вернутся к исходным значениям по умолчанию.',
+          'Сбросить всё',
+          () => {
+            try { localStorage.removeItem(STORAGE_KEY); } catch (e) {}
+            db = {
+              tariffs: deepClone(DEFAULT_TARIFFS),
+              lkmParts: deepClone(DEFAULT_LKM_PARTS),
+              consumables: deepClone(DEFAULT_CONSUMABLES),
+              memos: deepClone(DEFAULT_MEMOS)
+            };
+            savePersistedData();
+            renderTariffs();
+            renderLkmGrid();
+            renderConsumables();
+            renderMemos();
+            showToast('Все данные сброшены к исходным', 'info');
+          }
+        );
+      }
+
+      /* =======================================================================
+         SECTION 1: ТАРИФЫ
+         ======================================================================= */
+      function renderTariffs() {
+        const bannerEl = document.getElementById('stoa-banner-container');
+        if (uiState.isAdmin) {
+          bannerEl.innerHTML = `
+            <label class="field-label" style="margin-bottom:4px;color:#93c5fd;">Верхний баннер (КАСКО — есть СТОА)</label>
+            <input type="text" id="edit-stoa-banner" class="input" value="${escapeHtml(db.tariffs.stoaBanner)}" />
+          `;
+        } else {
+          bannerEl.textContent = db.tariffs.stoaBanner;
+        }
+
+        document.querySelectorAll('#tariff-tabs .seg-btn').forEach(btn => {
+          btn.classList.toggle('active', btn.dataset.tariff === uiState.activeTariffTab);
+        });
+
+        const t = db.tariffs.tabs[uiState.activeTariffTab];
+        const cardBody = document.getElementById('tariff-card-body');
+
+        if (uiState.isAdmin) {
+          cardBody.innerHTML = `
+            <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;">
+              <div style="font-size:15px;font-weight:700;color:#fff;">Редактирование: ${escapeHtml(t.title)}</div>
+              <span class="tariff-metric-badge badge-amber">Режим админа</span>
+            </div>
+            <div class="tariff-grid">
+              <div class="tariff-metric">
+                <div class="tariff-metric-head"><span>Нормо-час (НЧ)</span><span class="tariff-metric-badge badge-blue">НЧ</span></div>
+                <textarea id="edit-tariff-nch" class="textarea">${escapeHtml(t.nch)}</textarea>
+              </div>
+              <div class="tariff-metric">
+                <div class="tariff-metric-head"><span>Запасные части (ЗЧ)</span><span class="tariff-metric-badge badge-amber">ЗЧ</span></div>
+                <textarea id="edit-tariff-zch" class="textarea">${escapeHtml(t.zch)}</textarea>
+              </div>
+              <div class="tariff-metric">
+                <div class="tariff-metric-head"><span>Материалы (ЛКМ)</span><span class="tariff-metric-badge badge-emerald">ЛКМ</span></div>
+                <textarea id="edit-tariff-lkm" class="textarea">${escapeHtml(t.lkm)}</textarea>
+              </div>
+            </div>
+            <div class="tariff-actions">
+              <div style="font-size:12px;color:var(--text-muted);">Изменения сохранятся локально в браузере.</div>
+              <button class="btn btn-emerald" id="save-tariff-btn">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><polyline points="20 6 9 17 4 12"/></svg>
+                <span>Сохранить тариф</span>
+              </button>
+            </div>
+          `;
+          document.getElementById('save-tariff-btn').addEventListener('click', () => {
+            const bannerInput = document.getElementById('edit-stoa-banner');
+            if (bannerInput) db.tariffs.stoaBanner = bannerInput.value.trim();
+            t.nch = document.getElementById('edit-tariff-nch').value.trim();
+            t.zch = document.getElementById('edit-tariff-zch').value.trim();
+            t.lkm = document.getElementById('edit-tariff-lkm').value.trim();
+            savePersistedData();
+            showToast('Тариф и баннер сохранены', 'success');
+          });
+        } else {
+          cardBody.innerHTML = `
+            <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;">
+              <div style="font-size:16px;font-weight:700;color:#fff;">${escapeHtml(t.title)}</div>
+              <span class="tariff-metric-badge badge-blue">Актуальные правила</span>
+            </div>
+            <div class="tariff-grid">
+              <div class="tariff-metric">
+                <div class="tariff-metric-head"><span>Нормо-час</span><span class="tariff-metric-badge badge-blue">НЧ</span></div>
+                <div class="tariff-metric-val tabular">${escapeHtml(t.nch)}</div>
+              </div>
+              <div class="tariff-metric">
+                <div class="tariff-metric-head"><span>Запасные части</span><span class="tariff-metric-badge badge-amber">ЗЧ</span></div>
+                <div class="tariff-metric-val">${escapeHtml(t.zch)}</div>
+              </div>
+              <div class="tariff-metric">
+                <div class="tariff-metric-head"><span>Лакокрасочные материалы</span><span class="tariff-metric-badge badge-emerald">ЛКМ</span></div>
+                <div class="tariff-metric-val tabular">${escapeHtml(t.lkm)}</div>
+              </div>
+            </div>
+            <div class="tariff-actions">
+              <button class="btn btn-secondary" id="copy-tariff-rules-btn">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+                <span>Копировать правила</span>
+              </button>
+              <button class="btn btn-primary" id="goto-lkm-btn">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18.37 2.63 14 7l-1.59-1.59a2 2 0 0 0-2.82 0L8 7l9 9 1.59-1.59a2 2 0 0 0 0-2.82L17 10l4.37-4.37a2.12 2.12 0 1 0-3-3Z"/></svg>
+                <span>Открыть калькулятор ЛКМ</span>
+              </button>
+            </div>
+          `;
+          document.getElementById('copy-tariff-rules-btn').addEventListener('click', () => {
+            const text = `${t.title}\nНЧ: ${t.nch}\nЗЧ: ${t.zch}\nЛКМ: ${t.lkm}`;
+            copyToClipboard(text, 'Правила тарифа скопированы');
+          });
+          document.getElementById('goto-lkm-btn').addEventListener('click', () => switchTab('lkm'));
+        }
+      }
+
+      /* =======================================================================
+         SECTION 2: ЛКМ (1-SCREEN COMPACT 3-COLUMN CALCULATOR)
+         ======================================================================= */
+      function getPartSelection(id) {
+        if (!uiState.lkmSelections[id]) {
+          uiState.lkmSelections[id] = { qty: 0, partial: false };
+        }
+        return uiState.lkmSelections[id];
+      }
+
+      function getPartActiveCoeff(part, sel) {
+        const b = uiState.lkmBodyType;
+        if (part.p && sel.partial) return part.p[b];
+        return part.c[b];
+      }
+
+      function renderLkmGrid() {
+        const grid = document.getElementById('lkm-grid');
+        const b = uiState.lkmBodyType;
+
+        document.querySelectorAll('#lkm-body-seg .lkm-body-btn').forEach(btn => {
+          btn.classList.toggle('active', Number(btn.dataset.body) === b);
+        });
+
+        let html = '';
+        db.lkmParts.forEach(part => {
+          const sel = getPartSelection(part.id);
+          const coeff = getPartActiveCoeff(part, sel);
+          const isDisabled = coeff === null;
+          if (isDisabled && sel.qty > 0) sel.qty = 0;
+
+          const isSelected = sel.qty > 0 && !isDisabled;
+
+          let modeToggleHtml = '';
+          if (part.p && !isDisabled) {
+            modeToggleHtml = `
+              <div class="lkm-mode-toggle" data-stop="1">
+                <button class="lkm-mode-btn ${!sel.partial ? 'active' : ''}" data-action="mode-full" data-id="${part.id}" title="Полный норматив">полн</button>
+                <button class="lkm-mode-btn ${sel.partial ? 'active' : ''}" data-action="mode-part" data-id="${part.id}" title="Частичный норматив">част</button>
+              </div>
+            `;
+          }
+
+          let coeffHtml = '';
+          if (uiState.isAdmin && !isDisabled) {
+            coeffHtml = `<input type="number" step="0.05" min="0" class="lkm-coeff-admin-input tabular" data-action="admin-coeff" data-id="${part.id}" value="${coeff}" title="Редактировать коэффициент" />`;
+          } else {
+            coeffHtml = `<span class="lkm-coeff-tag tabular">${formatCoeff(coeff)}</span>`;
+          }
+
+          html += `
+            <div class="lkm-item ${isSelected ? 'selected' : ''} ${isDisabled ? 'disabled' : ''}" data-part-id="${part.id}">
+              <div class="lkm-item-main" data-action="toggle-part" data-id="${part.id}" title="${escapeHtml(part.name)}">
+                <span class="lkm-num tabular">${part.id}.</span>
+                <span class="lkm-name">${escapeHtml(part.name)}</span>
+              </div>
+              <div class="lkm-right">
+                ${modeToggleHtml}
+                ${coeffHtml}
+                <div class="lkm-stepper">
+                  <button class="lkm-step-btn" data-action="dec" data-id="${part.id}" aria-label="Убавить">−</button>
+                  <span class="lkm-step-qty tabular">${sel.qty}</span>
+                  <button class="lkm-step-btn" data-action="inc" data-id="${part.id}" aria-label="Добавить">+</button>
+                </div>
+              </div>
+            </div>
+          `;
+        });
+
+        grid.innerHTML = html;
+        updateLkmTotals();
+      }
+
+      function updateLkmTotals() {
+        let totalCoeff = uiState.lkmBonus / 10;
+        let selectedCount = 0;
+
+        db.lkmParts.forEach(part => {
+          const sel = getPartSelection(part.id);
+          const coeff = getPartActiveCoeff(part, sel);
+          if (coeff !== null && sel.qty > 0) {
+            totalCoeff += coeff * sel.qty;
+            selectedCount += sel.qty;
+          }
+        });
+
+        totalCoeff = Math.round(totalCoeff * 100) / 100;
+        const rate = Math.max(0, Number(uiState.lkmRate) || 0);
+        const totalSum = Math.round(totalCoeff * rate);
+
+        document.getElementById('lkm-selected-count').textContent = selectedCount;
+        document.getElementById('lkm-total-coeff').textContent = formatCoeff(totalCoeff);
+        document.getElementById('lkm-total-sum').textContent = formatRub(totalSum);
+        document.getElementById('lkm-copy-btn').dataset.rawSum = String(totalSum);
+
+        // Update bonus badge
+        const bonusBadge = document.getElementById('lkm-bonus-badge');
+        if (uiState.lkmBonus > 0) {
+          bonusBadge.classList.remove('hidden');
+          document.getElementById('lkm-bonus-val').textContent = '+' + formatCoeff(uiState.lkmBonus / 10);
+        } else {
+          bonusBadge.classList.add('hidden');
+        }
+
+        // Update nav badges
+        const badgeCount = selectedCount + (uiState.lkmBonus > 0 ? 1 : 0);
+        const deskBadge = document.getElementById('sidebar-lkm-badge');
+        const mobBadge = document.getElementById('mobile-lkm-badge');
+        if (badgeCount > 0) {
+          deskBadge.textContent = badgeCount;
+          deskBadge.classList.remove('hidden');
+          mobBadge.textContent = badgeCount;
+          mobBadge.classList.remove('hidden');
+        } else {
+          deskBadge.classList.add('hidden');
+          mobBadge.classList.add('hidden');
+        }
+      }
+
+      /* =======================================================================
+         SECTION 3: РАСХОДНИКИ
+         ======================================================================= */
+      function renderConsumables() {
+        const grid = document.getElementById('consumables-grid');
+        const saveBtn = document.getElementById('consumables-save-btn');
+        saveBtn.classList.toggle('hidden', !uiState.isAdmin);
+
+        grid.innerHTML = db.consumables.map(group => {
+          const isBlue = group.color === 'blue';
+          const iconBg = isBlue ? 'var(--accent-blue-soft)' : 'var(--accent-emerald-soft)';
+          const iconCol = isBlue ? '#60a5fa' : '#34d399';
+          const iconSvg = isBlue
+            ? `<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="${iconCol}" stroke-width="2"><path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/></svg>`
+            : `<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="${iconCol}" stroke-width="2"><rect x="2" y="6" width="20" height="12" rx="2"/><line x1="6" y1="10" x2="6" y2="14"/><line x1="10" y1="12" x2="18" y2="12"/></svg>`;
+
+          const rowsHtml = group.items.map(item => {
+            if (uiState.isAdmin) {
+              return `
+                <div class="consumable-row">
+                  <span class="consumable-name">${escapeHtml(item.name)}</span>
+                  <div style="display:flex;align-items:center;gap:6px;">
+                    <input type="number" class="price-admin-input tabular" data-cons-group="${group.id}" data-cons-item="${item.id}" value="${item.price}" min="0" step="50" />
+                    <span style="color:var(--text-muted);font-size:12px;">₽</span>
+                  </div>
+                </div>
+              `;
+            }
+            return `
+              <div class="consumable-row">
+                <span class="consumable-name">${escapeHtml(item.name)}</span>
+                <button class="price-copy-btn tabular" data-copy-price="${item.price}" data-copy-name="${escapeHtml(item.name)}" title="Скопировать ${item.price}">
+                  <span>${item.price} ₽</span>
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+                </button>
+              </div>
+            `;
+          }).join('');
+
+          return `
+            <div class="card">
+              <div class="consumable-card-head">
+                <div class="consumable-icon" style="background:${iconBg};">${iconSvg}</div>
+                <div>
+                  <div style="font-size:14.5px;font-weight:700;color:#fff;letter-spacing:0.02em;">${escapeHtml(group.title)}</div>
+                  <div style="font-size:11.5px;color:var(--text-muted);">Фиксированные расценки</div>
+                </div>
+              </div>
+              <div class="consumable-list">${rowsHtml}</div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      /* =======================================================================
+         SECTION 4: ИЗНОС (НОМЕНКЛАТУРА 102 + КАЛЬКУЛЯТОР ЕМ 755-П)
+         ======================================================================= */
+      function switchWearSubTab(subTab) {
+        uiState.wearSubTab = subTab;
+        document.querySelectorAll('#wear-subtabs .seg-btn').forEach(btn => {
+          btn.classList.toggle('active', btn.dataset.wearTab === subTab);
+        });
+        document.getElementById('wear-view-nomenclature').classList.toggle('hidden', subTab !== 'nomenclature');
+        document.getElementById('wear-view-calculator').classList.toggle('hidden', subTab !== 'calculator');
+      }
+
+      function renderNomenclature() {
+        const listEl = document.getElementById('nomen-list');
+        const q = uiState.nomenSearch.trim().toLowerCase();
+        const range = uiState.nomenRange;
+
+        let minIdx = 1, maxIdx = 102;
+        if (range !== 'all') {
+          const parts = range.split('-').map(Number);
+          minIdx = parts[0];
+          maxIdx = parts[1];
+        }
+
+        const filtered = [];
+        NOMENCLATURE_102.forEach((text, i) => {
+          const num = i + 1;
+          if (num < minIdx || num > maxIdx) return;
+          if (q && !text.toLowerCase().includes(q) && !String(num).includes(q)) return;
+          filtered.push({ num, text });
+        });
+
+        document.getElementById('nomen-match-count').textContent = `Найдено: ${filtered.length} из 102`;
+        document.getElementById('nomen-search-clear').classList.toggle('hidden', !uiState.nomenSearch);
+
+        if (filtered.length === 0) {
+          listEl.innerHTML = `<div class="empty-state">По запросу «${escapeHtml(uiState.nomenSearch)}» ничего не найдено в номенклатуре.</div>`;
+          return;
+        }
+
+        listEl.innerHTML = filtered.map(item => `
+          <button class="nomen-item" data-nomen-idx="${item.num - 1}" title="Нажмите, чтобы скопировать формулировку">
+            <span class="nomen-num tabular">${item.num}</span>
+            <span class="nomen-text">${highlightText(item.text, uiState.nomenSearch)}</span>
+            <svg class="nomen-copy-hint" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+          </button>
+        `).join('');
+      }
+
+      function initWearCalculator() {
+        const catSelect = document.getElementById('wear-category');
+        catSelect.innerHTML = WEAR_CATEGORIES_755P.map((c, idx) =>
+          `<option value="${idx}" ${idx === 5 ? 'selected' : ''}>${escapeHtml(c.label)}</option>`
+        ).join('');
+
+        // Default dates: ДТП = today, start = 5 years ago
+        const today = new Date();
+        const fiveYearsAgo = new Date(today.getFullYear() - 5, today.getMonth(), today.getDate());
+        const toIso = d => {
+          const y = d.getFullYear();
+          const m = String(d.getMonth() + 1).padStart(2, '0');
+          const day = String(d.getDate()).padStart(2, '0');
+          return `${y}-${m}-${day}`;
+        };
+
+        document.getElementById('wear-date-dtp').value = toIso(today);
+        document.getElementById('wear-date-start').value = toIso(fiveYearsAgo);
+
+        syncAgeFromDates();
+        calculatePartsWear();
+        calculateTireWear();
+      }
+
+      function syncAgeFromDates() {
+        const startVal = document.getElementById('wear-date-start').value;
+        const dtpVal = document.getElementById('wear-date-dtp').value;
+        if (!startVal || !dtpVal) return;
+        const d1 = new Date(startVal);
+        const d2 = new Date(dtpVal);
+        if (isNaN(d1.getTime()) || isNaN(d2.getTime())) return;
+        const diffDays = Math.max(0, (d2 - d1) / (1000 * 60 * 60 * 24));
+        // Round to 1 decimal place per п. 4.3 ЕМ 755-П
+        const years = Math.round((diffDays / 365.25) * 10) / 10;
+        document.getElementById('wear-age').value = years.toFixed(1);
+      }
+
+      function calculatePartsWear() {
+        const catIdx = Number(document.getElementById('wear-category').value) || 0;
+        const cat = WEAR_CATEGORIES_755P[catIdx] || WEAR_CATEGORIES_755P[0];
+        const dT = cat.dT;
+        const dL = cat.dL;
+
+        document.getElementById('wear-dt-badge').textContent = String(dT).replace('.', ',');
+        document.getElementById('wear-dl-badge').textContent = String(dL).replace('.', ',');
+
+        const T = Math.max(0, parseFloat(document.getElementById('wear-age').value) || 0);
+        const km = Math.max(0, parseFloat(document.getElementById('wear-mileage').value) || 0);
+        const L = km / 1000;
+        const corrosion = document.getElementById('wear-corrosion').checked;
+
+        const hintEl = document.getElementById('wear-mileage-hint');
+        if (dL === 0) {
+          hintEl.textContent = 'Для данной категории пробег не учитывается (ΔL = 0)';
+          hintEl.style.color = '#fbbf24';
+        } else {
+          hintEl.innerHTML = `L<sub>ки</sub> = ${L.toFixed(1).replace('.', ',')} тыс. км`;
+          hintEl.style.color = 'var(--text-muted)';
+        }
+
+        const exponent = dT * T + dL * L;
+        const rawWear = 100 * (1 - Math.exp(-exponent));
+        const osagoWear = corrosion ? 50 : Math.min(50, rawWear);
+
+        const osagoFmt = osagoWear.toFixed(1).replace('.', ',');
+        const rawFmt = rawWear.toFixed(1).replace('.', ',');
+
+        document.getElementById('wear-res-osago').textContent = osagoFmt + '%';
+        document.getElementById('wear-res-raw').textContent = corrosion
+          ? `${rawFmt}% (применена сквозная коррозия — п. 4.4)`
+          : `${rawFmt}%`;
+
+        document.getElementById('wear-formula-preview').textContent =
+          `И_ки = 100 × (1 − e^−(${dT} × ${T.toFixed(1)} + ${dL} × ${L.toFixed(1)})) = ${rawFmt}%`;
+
+        document.getElementById('wear-copy-parts-btn').dataset.copyVal = osagoFmt;
+      }
+
+      function calculateTireWear() {
+        const Hdop = parseFloat(document.getElementById('tire-hdop').value) || 1.6;
+        const Hn = parseFloat(document.getElementById('tire-hn').value) || 0;
+        const Hf = parseFloat(document.getElementById('tire-hf').value) || 0;
+        const ageBonus = parseFloat(document.getElementById('tire-age').value) || 0;
+
+        let base = 0;
+        if (Hn > Hdop) {
+          base = ((Hn - Hf) / (Hn - Hdop)) * 100;
+        } else {
+          base = 100;
+        }
+        const total = Math.max(0, Math.min(100, base + ageBonus));
+        const osagoCap = Math.min(50, total);
+
+        const osagoFmt = osagoCap.toFixed(1).replace('.', ',');
+        const rawFmt = total.toFixed(1).replace('.', ',');
+
+        document.getElementById('tire-res-osago').textContent = osagoFmt + '%';
+        document.getElementById('tire-res-raw').textContent = rawFmt + '%';
+        document.getElementById('tire-formula-preview').textContent =
+          `((${Hn.toFixed(1)} − ${Hf.toFixed(1)}) / (${Hn.toFixed(1)} − ${Hdop.toFixed(1)})) × 100 + ${ageBonus}% = ${rawFmt}%`;
+
+        document.getElementById('wear-copy-tire-btn').dataset.copyVal = osagoFmt;
+      }
+
+      /* =======================================================================
+         SECTION 5: ПАМЯТКИ (С СИСТЕМОЙ ЗАКРЕПА)
+         ======================================================================= */
+      function renderMemos() {
+        document.getElementById('add-memo-btn').classList.toggle('hidden', !uiState.isAdmin);
+        document.getElementById('memo-search-clear').classList.toggle('hidden', !uiState.memoSearch);
+
+        // Build tag filter pills dynamically + core tags
+        const tagSet = new Set(['Все', 'Оценка', 'Расчеты']);
+        db.memos.forEach(m => { if (m.tag) tagSet.add(m.tag); });
+        const tagsRow = document.getElementById('memo-tags-row');
+        tagsRow.innerHTML = Array.from(tagSet).map(tag => `
+          <button class="pill ${uiState.memoTag === tag ? 'active' : ''}" data-memo-tag="${escapeHtml(tag)}">${escapeHtml(tag)}</button>
+        `).join('');
+
+        const q = uiState.memoSearch.trim().toLowerCase();
+        const filtered = db.memos.filter(m => {
+          if (uiState.memoTag !== 'Все' && m.tag !== uiState.memoTag) return false;
+          if (!q) return true;
+          return (m.title + ' ' + m.body + ' ' + m.tag).toLowerCase().includes(q);
+        });
+
+        const pinned = filtered.filter(m => m.pinned);
+        const regular = filtered.filter(m => !m.pinned);
+        const container = document.getElementById('memos-container');
+
+        if (filtered.length === 0) {
+          container.innerHTML = `<div class="empty-state">Памятки не найдены. Измените фильтр или поисковый запрос.</div>`;
+          return;
+        }
+
+        const renderCard = (m) => `
+          <article class="memo-card ${m.pinned ? 'is-pinned' : ''}">
+            <div class="memo-head">
+              <div class="memo-title-wrap">
+                <h3 class="memo-title">${highlightText(m.title, uiState.memoSearch)}</h3>
+                <span class="memo-tag">${escapeHtml(m.tag || 'Общее')}</span>
+              </div>
+              <button class="pin-btn ${m.pinned ? 'active' : ''}" data-action="toggle-pin" data-id="${m.id}" title="${m.pinned ? 'Открепить памятку' : 'Закрепить вверху'}">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="${m.pinned ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 17v5"/><path d="M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V7a1 1 0 0 1 1-1 2 2 0 0 0 0-4H8a2 2 0 0 0 0 4 1 1 0 0 1 1 1z"/></svg>
+              </button>
+            </div>
+            <div class="memo-body">${highlightText(m.body, uiState.memoSearch)}</div>
+            <div class="memo-foot">
+              <button class="btn btn-sm btn-ghost" data-action="copy-memo" data-id="${m.id}">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+                <span>Копировать</span>
+              </button>
+              ${uiState.isAdmin ? `
+                <div class="memo-admin-btns">
+                  <button class="btn btn-sm btn-secondary" data-action="edit-memo" data-id="${m.id}">Редактировать</button>
+                  <button class="btn btn-sm btn-danger" data-action="delete-memo" data-id="${m.id}">Удалить</button>
+                </div>
+              ` : ''}
+            </div>
+          </article>
+        `;
+
+        let html = '';
+        if (pinned.length > 0) {
+          html += `
+            <div class="memos-section-label pinned-label">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><path d="M12 17v5"/><path d="M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V7a1 1 0 0 1 1-1 2 2 0 0 0 0-4H8a2 2 0 0 0 0 4 1 1 0 0 1 1 1z"/></svg>
+              <span>Закрепленные (${pinned.length})</span>
+            </div>
+            <div class="memos-grid">${pinned.map(renderCard).join('')}</div>
+          `;
+        }
+        if (regular.length > 0) {
+          html += `
+            <div class="memos-section-label">
+              <span>Остальные памятки (${regular.length})</span>
+            </div>
+            <div class="memos-grid">${regular.map(renderCard).join('')}</div>
+          `;
+        }
+        container.innerHTML = html;
+      }
+
+      function openMemoModal(memo) {
+        const isEdit = Boolean(memo);
+        document.getElementById('memo-modal-heading').textContent = isEdit ? 'Редактировать памятку' : 'Новая памятка';
+        document.getElementById('memo-edit-id').value = isEdit ? memo.id : '';
+        document.getElementById('memo-input-title').value = isEdit ? memo.title : '';
+        document.getElementById('memo-input-tag').value = isEdit ? (memo.tag || 'Общее') : 'Оценка';
+        document.getElementById('memo-input-body').value = isEdit ? memo.body : '';
+        document.getElementById('memo-input-pinned').checked = isEdit ? Boolean(memo.pinned) : true;
+        document.getElementById('modal-memo').classList.remove('hidden');
+        setTimeout(() => document.getElementById('memo-input-title').focus(), 60);
+      }
+
+      /* =======================================================================
+         SECTION 6: НОРМАТИВКА
+         ======================================================================= */
+      function renderDocs() {
+        document.querySelectorAll('#docs-switcher .seg-btn').forEach(btn => {
+          btn.classList.toggle('active', btn.dataset.doc === uiState.docSource);
+        });
+        document.querySelectorAll('#docs-bookmarks .pill').forEach(btn => {
+          btn.classList.toggle('active', btn.dataset.bm === uiState.docBookmark);
+        });
+        document.getElementById('docs-search-clear').classList.toggle('hidden', !uiState.docSearch);
+
+        const items = NORMATIVE_DOCS[uiState.docSource] || [];
+        const q = uiState.docSearch.trim().toLowerCase();
+
+        const filtered = items.filter(doc => {
+          if (uiState.docBookmark && !doc.tags.includes(uiState.docBookmark)) return false;
+          if (!q) return true;
+          return (doc.clause + ' ' + doc.title + ' ' + doc.text).toLowerCase().includes(q);
+        });
+
+        const listEl = document.getElementById('docs-list');
+        if (filtered.length === 0) {
+          listEl.innerHTML = `<div class="empty-state">Ничего не найдено. Попробуйте сбросить закладку или переключить методику.</div>`;
+          return;
+        }
+
+        listEl.innerHTML = filtered.map(doc => {
+          const isOpen = uiState.docOpenIds.has(doc.id) || Boolean(q) || Boolean(uiState.docBookmark);
+          return `
+            <div class="doc-item ${isOpen ? 'open' : ''}" data-doc-id="${doc.id}">
+              <button class="doc-trigger" data-action="toggle-doc" data-id="${doc.id}">
+                <div class="doc-trigger-left">
+                  <span class="doc-clause-badge">${highlightText(doc.clause, uiState.docSearch)}</span>
+                  <span class="doc-title">${highlightText(doc.title, uiState.docSearch)}</span>
+                </div>
+                <svg class="doc-chevron" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+              </button>
+              <div class="doc-content">
+                <div class="doc-text">${highlightText(doc.text, uiState.docSearch)}</div>
+                <div class="doc-content-foot">
+                  <button class="btn btn-sm btn-ghost" data-action="copy-doc" data-id="${doc.id}">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+                    <span>Копировать цитату</span>
+                  </button>
+                </div>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      /* =======================================================================
+         EVENT LISTENERS BINDING
+         ======================================================================= */
+      function bindEvents() {
+        // Navigation (Desktop & Mobile)
+        document.querySelectorAll('#desktop-nav .nav-btn, #mobile-nav .mob-btn').forEach(btn => {
+          btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+        });
+
+        // Mobile admin button
+        document.getElementById('mobile-admin-btn').addEventListener('click', () => {
+          if (uiState.isAdmin) logoutAdmin();
+          else openAdminModal();
+        });
+
+        // Modal close buttons & backdrop clicks
+        document.querySelectorAll('[data-close-modal]').forEach(btn => {
+          btn.addEventListener('click', () => closeModal(btn.dataset.closeModal));
+        });
+        document.querySelectorAll('.modal-backdrop').forEach(backdrop => {
+          backdrop.addEventListener('click', (e) => {
+            if (e.target === backdrop) backdrop.classList.add('hidden');
+          });
+        });
+
+        // Admin PIN Submit
+        document.getElementById('admin-pin-form').addEventListener('submit', (e) => {
+          e.preventDefault();
+          const val = document.getElementById('admin-pin-input').value.trim();
+          if (val === ADMIN_PIN) {
+            uiState.isAdmin = true;
+            closeModal('modal-admin');
+            renderAdminControls();
+            showToast('Режим администратора активирован', 'success');
+          } else {
+            document.getElementById('admin-pin-err').classList.remove('hidden');
+            document.getElementById('admin-pin-input').select();
+          }
+        });
+
+        // Confirm Modal OK
+        document.getElementById('confirm-ok-btn').addEventListener('click', () => {
+          closeModal('modal-confirm');
+          if (typeof confirmCallback === 'function') {
+            confirmCallback();
+            confirmCallback = null;
+          }
+        });
+
+        // Section 1: Tariff Tabs
+        document.querySelectorAll('#tariff-tabs .seg-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            uiState.activeTariffTab = btn.dataset.tariff;
+            renderTariffs();
+          });
+        });
+
+        // Section 2: LKM Toolbar & Grid
+        document.querySelectorAll('#lkm-body-seg .lkm-body-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            uiState.lkmBodyType = Number(btn.dataset.body);
+            renderLkmGrid();
+          });
+        });
+
+        document.getElementById('lkm-rate-input').addEventListener('input', (e) => {
+          uiState.lkmRate = Math.max(0, Number(e.target.value) || 0);
+          updateLkmTotals();
+        });
+
+        document.getElementById('lkm-add-01').addEventListener('click', () => {
+          uiState.lkmBonus += 1;
+          updateLkmTotals();
+        });
+        document.getElementById('lkm-add-02').addEventListener('click', () => {
+          uiState.lkmBonus += 2;
+          updateLkmTotals();
+        });
+        document.getElementById('lkm-bonus-clear').addEventListener('click', () => {
+          uiState.lkmBonus = 0;
+          updateLkmTotals();
+        });
+
+        document.getElementById('lkm-reset-btn').addEventListener('click', () => {
+          uiState.lkmSelections = {};
+          uiState.lkmBonus = 0;
+          renderLkmGrid();
+          showToast('Расчет ЛКМ сброшен', 'info');
+        });
+
+        document.getElementById('lkm-copy-btn').addEventListener('click', (e) => {
+          const rawSum = e.currentTarget.dataset.rawSum || '0';
+          copyToClipboard(rawSum, 'Скопировано в буфер: ' + rawSum);
+        });
+
+        // LKM Grid delegation
+        const lkmGrid = document.getElementById('lkm-grid');
+        lkmGrid.addEventListener('click', (e) => {
+          const target = e.target.closest('[data-action]');
+          if (!target) return;
+          const action = target.dataset.action;
+          const id = Number(target.dataset.id);
+          if (!id) return;
+          const part = db.lkmParts.find(p => p.id === id);
+          if (!part) return;
+          const sel = getPartSelection(id);
+
+          if (action === 'toggle-part') {
+            sel.qty = sel.qty > 0 ? 0 : 1;
+            renderLkmGrid();
+          } else if (action === 'inc') {
+            sel.qty += 1;
+            renderLkmGrid();
+          } else if (action === 'dec') {
+            sel.qty = Math.max(0, sel.qty - 1);
+            renderLkmGrid();
+          } else if (action === 'mode-full') {
+            sel.partial = false;
+            renderLkmGrid();
+          } else if (action === 'mode-part') {
+            sel.partial = true;
+            renderLkmGrid();
+          }
+        });
+
+        lkmGrid.addEventListener('change', (e) => {
+          const input = e.target.closest('[data-action="admin-coeff"]');
+          if (!input) return;
+          const id = Number(input.dataset.id);
+          const part = db.lkmParts.find(p => p.id === id);
+          if (!part) return;
+          const val = Math.max(0, parseFloat(String(input.value).replace(',', '.')) || 0);
+          const sel = getPartSelection(id);
+          const b = uiState.lkmBodyType;
+          if (part.p && sel.partial) part.p[b] = val;
+          else part.c[b] = val;
+          savePersistedData();
+          updateLkmTotals();
+          showToast(`Коэффициент обновлен: ${formatCoeff(val)}`, 'success');
+        });
+
+        // Section 3: Consumables
+        document.getElementById('consumables-grid').addEventListener('click', (e) => {
+          const btn = e.target.closest('[data-copy-price]');
+          if (!btn) return;
+          const price = btn.dataset.copyPrice;
+          copyToClipboard(price, `Скопировано: ${price} (${btn.dataset.copyName})`);
+        });
+
+        document.getElementById('consumables-save-btn').addEventListener('click', () => {
+          document.querySelectorAll('.price-admin-input').forEach(inp => {
+            const grp = db.consumables.find(g => g.id === inp.dataset.consGroup);
+            if (!grp) return;
+            const it = grp.items.find(i => i.id === inp.dataset.consItem);
+            if (it) it.price = Math.max(0, Math.round(Number(inp.value) || 0));
+          });
+          savePersistedData();
+          showToast('Цены расходников сохранены', 'success');
+        });
+
+        // Section 4: Wear Sub-tabs, Nomenclature & Calculator
+        document.querySelectorAll('#wear-subtabs .seg-btn').forEach(btn => {
+          btn.addEventListener('click', () => switchWearSubTab(btn.dataset.wearTab));
+        });
+
+        document.getElementById('nomen-search').addEventListener('input', (e) => {
+          uiState.nomenSearch = e.target.value;
+          renderNomenclature();
+        });
+        document.getElementById('nomen-search-clear').addEventListener('click', () => {
+          uiState.nomenSearch = '';
+          document.getElementById('nomen-search').value = '';
+          renderNomenclature();
+        });
+
+        document.querySelectorAll('#nomen-filters .pill').forEach(pill => {
+          pill.addEventListener('click', () => {
+            uiState.nomenRange = pill.dataset.range;
+            document.querySelectorAll('#nomen-filters .pill').forEach(p => p.classList.toggle('active', p === pill));
+            renderNomenclature();
+          });
+        });
+
+        document.getElementById('nomen-list').addEventListener('click', (e) => {
+          const btn = e.target.closest('[data-nomen-idx]');
+          if (!btn) return;
+          const idx = Number(btn.dataset.nomenIdx);
+          const text = NOMENCLATURE_102[idx];
+          if (text) copyToClipboard(text, `Пункт ${idx + 1} скопирован`);
+        });
+
+        // Wear Calculator Listeners
+        document.getElementById('wear-category').addEventListener('change', calculatePartsWear);
+        document.getElementById('wear-date-start').addEventListener('change', () => {
+          syncAgeFromDates();
+          calculatePartsWear();
+        });
+        document.getElementById('wear-date-dtp').addEventListener('change', () => {
+          syncAgeFromDates();
+          calculatePartsWear();
+        });
+        document.getElementById('wear-age').addEventListener('input', calculatePartsWear);
+        document.getElementById('wear-mileage').addEventListener('input', calculatePartsWear);
+        document.getElementById('wear-corrosion').addEventListener('change', calculatePartsWear);
+
+        document.getElementById('wear-copy-parts-btn').addEventListener('click', (e) => {
+          const val = e.currentTarget.dataset.copyVal || '0,0';
+          copyToClipboard(val + '%', `Скопирован износ: ${val}%`);
+        });
+
+        document.getElementById('tire-hdop').addEventListener('change', calculateTireWear);
+        document.getElementById('tire-hn').addEventListener('input', calculateTireWear);
+        document.getElementById('tire-hf').addEventListener('input', calculateTireWear);
+        document.getElementById('tire-age').addEventListener('change', calculateTireWear);
+
+        document.getElementById('wear-copy-tire-btn').addEventListener('click', (e) => {
+          const val = e.currentTarget.dataset.copyVal || '0,0';
+          copyToClipboard(val + '%', `Скопирован износ шины: ${val}%`);
+        });
+
+        // Section 5: Memos
+        document.getElementById('memo-search').addEventListener('input', (e) => {
+          uiState.memoSearch = e.target.value;
+          renderMemos();
+        });
+        document.getElementById('memo-search-clear').addEventListener('click', () => {
+          uiState.memoSearch = '';
+          document.getElementById('memo-search').value = '';
+          renderMemos();
+        });
+
+        document.getElementById('memo-tags-row').addEventListener('click', (e) => {
+          const pill = e.target.closest('[data-memo-tag]');
+          if (!pill) return;
+          uiState.memoTag = pill.dataset.memoTag;
+          renderMemos();
+        });
+
+        document.getElementById('add-memo-btn').addEventListener('click', () => openMemoModal(null));
+
+        document.getElementById('memo-form').addEventListener('submit', (e) => {
+          e.preventDefault();
+          const editId = document.getElementById('memo-edit-id').value;
+          const title = document.getElementById('memo-input-title').value.trim();
+          const tag = document.getElementById('memo-input-tag').value;
+          const body = document.getElementById('memo-input-body').value.trim();
+          const pinned = document.getElementById('memo-input-pinned').checked;
+          if (!title || !body) return;
+
+          if (editId) {
+            const m = db.memos.find(x => x.id === editId);
+            if (m) {
+              m.title = title;
+              m.tag = tag;
+              m.body = body;
+              m.pinned = pinned;
+            }
+            showToast('Памятка обновлена', 'success');
+          } else {
+            db.memos.unshift({
+              id: 'memo-' + Date.now(),
+              title,
+              tag,
+              body,
+              pinned
+            });
+            showToast('Памятка добавлена', 'success');
+          }
+          savePersistedData();
+          closeModal('modal-memo');
+          renderMemos();
+        });
+
+        document.getElementById('memos-container').addEventListener('click', (e) => {
+          const btn = e.target.closest('[data-action]');
+          if (!btn) return;
+          const action = btn.dataset.action;
+          const id = btn.dataset.id;
+          const memo = db.memos.find(m => m.id === id);
+          if (!memo) return;
+
+          if (action === 'toggle-pin') {
+            memo.pinned = !memo.pinned;
+            savePersistedData();
+            renderMemos();
+            showToast(memo.pinned ? 'Памятка закреплена вверху' : 'Памятка откреплена', 'info');
+          } else if (action === 'copy-memo') {
+            copyToClipboard(`${memo.title}\n${memo.body}`, 'Текст памятки скопирован');
+          } else if (action === 'edit-memo') {
+            openMemoModal(memo);
+          } else if (action === 'delete-memo') {
+            openConfirmModal(
+              'Удалить памятку?',
+              `Памятка «${memo.title}» будет удалена без возможности восстановления.`,
+              'Удалить',
+              () => {
+                db.memos = db.memos.filter(m => m.id !== id);
+                savePersistedData();
+                renderMemos();
+                showToast('Памятка удалена', 'info');
+              }
+            );
+          }
+        });
+
+        // Section 6: Normative Docs
+        document.querySelectorAll('#docs-switcher .seg-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            uiState.docSource = btn.dataset.doc;
+            renderDocs();
+          });
+        });
+
+        document.getElementById('docs-search').addEventListener('input', (e) => {
+          uiState.docSearch = e.target.value;
+          renderDocs();
+        });
+        document.getElementById('docs-search-clear').addEventListener('click', () => {
+          uiState.docSearch = '';
+          document.getElementById('docs-search').value = '';
+          renderDocs();
+        });
+
+        document.getElementById('docs-bookmarks').addEventListener('click', (e) => {
+          const pill = e.target.closest('[data-bm]');
+          if (!pill) return;
+          const bm = pill.dataset.bm;
+          uiState.docBookmark = uiState.docBookmark === bm ? null : bm;
+          renderDocs();
+        });
+
+        document.getElementById('docs-list').addEventListener('click', (e) => {
+          const btn = e.target.closest('[data-action]');
+          if (!btn) return;
+          const action = btn.dataset.action;
+          const id = btn.dataset.id;
+
+          if (action === 'toggle-doc') {
+            if (uiState.docOpenIds.has(id)) uiState.docOpenIds.delete(id);
+            else uiState.docOpenIds.add(id);
+            renderDocs();
+          } else if (action === 'copy-doc') {
+            const doc = (NORMATIVE_DOCS[uiState.docSource] || []).find(d => d.id === id);
+            if (doc) {
+              copyToClipboard(`${doc.clause} — ${doc.title}\n${doc.text}`, 'Цитата скопирована');
+            }
+          }
+        });
+
+        // Escape key closes open modals
+        document.addEventListener('keydown', (e) => {
+          if (e.key === 'Escape') {
+            ['modal-admin', 'modal-confirm', 'modal-memo'].forEach(closeModal);
+          }
+        });
+      }
+
+      /* =======================================================================
+         INITIALIZATION
+         ======================================================================= */
+      function init() {
+        bindEvents();
+        renderAdminControls();
+        renderNomenclature();
+        initWearCalculator();
+        renderDocs();
+        switchTab('tariffs');
+      }
+
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', init);
+      } else {
+        init();
+      }
+    })();
+  </script>
+</body>
+</html>
